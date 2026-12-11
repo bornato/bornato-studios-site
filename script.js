@@ -152,8 +152,18 @@
     v.addEventListener("pause", () => box.classList.remove("playing"));
     v.addEventListener("ended", () => { box.classList.remove("playing", "started"); });
     v.addEventListener("timeupdate", sync); v.addEventListener("loadedmetadata", sync);
-    v.addEventListener("volumechange", () => box.classList.toggle("muted", v.muted));
-    box.querySelector(".p-mute").addEventListener("click", () => { v.muted = !v.muted; });
+    const vol = box.querySelector(".p-volume");
+    const paintVol = () => {
+      const lv = v.muted ? 0 : v.volume;
+      vol.value = lv; vol.style.setProperty("--v", lv * 100 + "%");
+      box.classList.toggle("muted", v.muted || v.volume === 0);
+    };
+    try { const saved = parseFloat(localStorage.getItem("bornato-vol")); if (saved >= 0 && saved <= 1) v.volume = saved; } catch (e) {}
+    v.addEventListener("volumechange", () => { paintVol(); try { if (!v.muted) localStorage.setItem("bornato-vol", v.volume); } catch (e) {} });
+    vol.addEventListener("input", () => { v.volume = parseFloat(vol.value); v.muted = v.volume === 0; });
+    vol.addEventListener("wheel", (e) => { e.preventDefault(); v.muted = false; v.volume = Math.min(1, Math.max(0, v.volume + (e.deltaY < 0 ? 0.05 : -0.05))); }, { passive: false });
+    box.querySelector(".p-mute").addEventListener("click", () => { if (v.muted || v.volume === 0) { v.muted = false; if (v.volume === 0) v.volume = 0.6; } else v.muted = true; });
+    paintVol();
     box.querySelector(".p-fs").addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (box.requestFullscreen) box.requestFullscreen();
