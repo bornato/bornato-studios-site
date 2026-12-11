@@ -28,6 +28,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/caveat-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/video/tv.jpg" as="image" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {
@@ -126,19 +127,19 @@
 
   <div class="collage" aria-label="Peças reais de uma campanha de demonstração">
     <figure class="tape tv-frame rot-l">
-      <video data-src="assets/video/tv.mp4" poster="assets/video/tv.jpg" muted loop playsinline aria-label="Anúncio para TV do caixa, Belo Horizonte"></video>
+      <video data-src="assets/video/tv.mp4" preload="none" poster="assets/video/tv.jpg" muted loop playsinline aria-label="Anúncio para TV do caixa, Belo Horizonte"></video>
       <figcaption class="hand note n-tv">TV do caixa ↓</figcaption>
     </figure>
     <figure class="phone rot-r">
-      <video data-src="assets/video/reels.mp4" poster="assets/video/reels.jpg" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video>
+      <video data-src="assets/video/reels.mp4" preload="none" poster="assets/video/reels.jpg" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video>
       <figcaption class="hand note n-phone">story ↗</figcaption>
     </figure>
     <figure class="tape banner rot-r2">
-      <video data-src="assets/video/display-rio-de-janeiro.mp4" poster="assets/video/display-rio-de-janeiro.jpg" muted loop playsinline aria-label="Banner 300 por 250, Rio de Janeiro"></video>
+      <video data-src="assets/video/display-rio-de-janeiro.mp4" preload="none" poster="assets/video/display-rio-de-janeiro.jpg" muted loop playsinline aria-label="Banner 300 por 250, Rio de Janeiro"></video>
       <figcaption class="hand note n-banner">← banner</figcaption>
     </figure>
     <figure class="led">
-      <video data-src="assets/video/led.mp4" poster="assets/video/led.jpg" muted loop playsinline aria-label="Faixa de LED de gôndola, Porto Alegre"></video>
+      <video data-src="assets/video/led.mp4" preload="none" poster="assets/video/led.jpg" muted loop playsinline aria-label="Faixa de LED de gôndola, Porto Alegre"></video>
       <figcaption class="hand note n-led">↑ faixa de LED da gôndola</figcaption>
     </figure>
     <span class="sticker s-hero">mesma<br>planilha!</span>
@@ -164,8 +165,16 @@
 <!-- VIDEO -->
 <section class="watch">
   <h2><span class="hand">assista</span> menos de 1 minuto que explica tudo</h2>
-  <figure class="tape video-frame">
-    <video src="assets/video/a-conta.mp4" poster="assets/img/a-conta-poster.jpg" controls preload="none" playsinline aria-label="Vídeo: uma planilha de ofertas vira anúncios para cada loja e cada tela"></video>
+  <figure class="tape video-frame player" data-player>
+    <video src="assets/video/a-conta.mp4" data-poster="assets/img/a-conta-poster.jpg" preload="none" playsinline aria-label="Vídeo: uma planilha de ofertas vira anúncios para cada loja e cada tela"></video>
+    <button class="p-big" type="button" aria-label="Assistir o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="hand">assistir</span></button>
+    <div class="p-bar">
+      <button class="p-btn p-play" type="button" aria-label="Tocar ou pausar"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+      <div class="p-track" role="slider" tabindex="0" aria-label="Posição do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="p-fill"></div></div>
+      <span class="p-time">0:00 / 0:50</span>
+      <button class="p-btn p-mute" type="button" aria-label="Ligar ou desligar o som"><svg class="i-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+      <button class="p-btn p-fs" type="button" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
   </figure>
   <p class="hand note-under">liga o som 🔊</p>
 </section>
@@ -175,16 +184,16 @@
   <h2>Uma planilha. <mark>Dez cidades.</mark></h2>
   <p class="sub">Mesmo layout, com o produto, o preço e a validade de cada praça. Cada número sai da sua planilha e volta conferido.</p>
   <div class="city-grid">
-    <figure><video data-src="assets/video/display-sao-paulo.mp4" poster="assets/video/display-sao-paulo.jpg" muted loop playsinline aria-label="São Paulo"></video><figcaption class="hand">São Paulo</figcaption></figure>
-    <figure><video data-src="assets/video/display-rio-de-janeiro.mp4" poster="assets/video/display-rio-de-janeiro.jpg" muted loop playsinline aria-label="Rio de Janeiro"></video><figcaption class="hand">Rio de Janeiro</figcaption></figure>
-    <figure><video data-src="assets/video/display-belo-horizonte.mp4" poster="assets/video/display-belo-horizonte.jpg" muted loop playsinline aria-label="Belo Horizonte"></video><figcaption class="hand">Belo Horizonte</figcaption></figure>
-    <figure><video data-src="assets/video/display-porto-alegre.mp4" poster="assets/video/display-porto-alegre.jpg" muted loop playsinline aria-label="Porto Alegre"></video><figcaption class="hand">Porto Alegre</figcaption></figure>
-    <figure><video data-src="assets/video/display-salvador.mp4" poster="assets/video/display-salvador.jpg" muted loop playsinline aria-label="Salvador"></video><figcaption class="hand">Salvador</figcaption></figure>
-    <figure><video data-src="assets/video/display-fortaleza.mp4" poster="assets/video/display-fortaleza.jpg" muted loop playsinline aria-label="Fortaleza"></video><figcaption class="hand">Fortaleza</figcaption></figure>
-    <figure><video data-src="assets/video/display-brasilia.mp4" poster="assets/video/display-brasilia.jpg" muted loop playsinline aria-label="Brasília"></video><figcaption class="hand">Brasília</figcaption></figure>
-    <figure><video data-src="assets/video/display-goiania.mp4" poster="assets/video/display-goiania.jpg" muted loop playsinline aria-label="Goiânia"></video><figcaption class="hand">Goiânia</figcaption></figure>
-    <figure><video data-src="assets/video/display-florianopolis.mp4" poster="assets/video/display-florianopolis.jpg" muted loop playsinline aria-label="Florianópolis"></video><figcaption class="hand">Florianópolis</figcaption></figure>
-    <figure><video data-src="assets/video/display-manaus.mp4" poster="assets/video/display-manaus.jpg" muted loop playsinline aria-label="Manaus"></video><figcaption class="hand">Manaus</figcaption></figure>
+    <figure><video data-src="assets/video/display-sao-paulo.mp4" preload="none" data-poster="assets/video/display-sao-paulo.jpg" muted loop playsinline aria-label="São Paulo"></video><figcaption class="hand">São Paulo</figcaption></figure>
+    <figure><video data-src="assets/video/display-rio-de-janeiro.mp4" preload="none" data-poster="assets/video/display-rio-de-janeiro.jpg" muted loop playsinline aria-label="Rio de Janeiro"></video><figcaption class="hand">Rio de Janeiro</figcaption></figure>
+    <figure><video data-src="assets/video/display-belo-horizonte.mp4" preload="none" data-poster="assets/video/display-belo-horizonte.jpg" muted loop playsinline aria-label="Belo Horizonte"></video><figcaption class="hand">Belo Horizonte</figcaption></figure>
+    <figure><video data-src="assets/video/display-porto-alegre.mp4" preload="none" data-poster="assets/video/display-porto-alegre.jpg" muted loop playsinline aria-label="Porto Alegre"></video><figcaption class="hand">Porto Alegre</figcaption></figure>
+    <figure><video data-src="assets/video/display-salvador.mp4" preload="none" data-poster="assets/video/display-salvador.jpg" muted loop playsinline aria-label="Salvador"></video><figcaption class="hand">Salvador</figcaption></figure>
+    <figure><video data-src="assets/video/display-fortaleza.mp4" preload="none" data-poster="assets/video/display-fortaleza.jpg" muted loop playsinline aria-label="Fortaleza"></video><figcaption class="hand">Fortaleza</figcaption></figure>
+    <figure><video data-src="assets/video/display-brasilia.mp4" preload="none" data-poster="assets/video/display-brasilia.jpg" muted loop playsinline aria-label="Brasília"></video><figcaption class="hand">Brasília</figcaption></figure>
+    <figure><video data-src="assets/video/display-goiania.mp4" preload="none" data-poster="assets/video/display-goiania.jpg" muted loop playsinline aria-label="Goiânia"></video><figcaption class="hand">Goiânia</figcaption></figure>
+    <figure><video data-src="assets/video/display-florianopolis.mp4" preload="none" data-poster="assets/video/display-florianopolis.jpg" muted loop playsinline aria-label="Florianópolis"></video><figcaption class="hand">Florianópolis</figcaption></figure>
+    <figure><video data-src="assets/video/display-manaus.mp4" preload="none" data-poster="assets/video/display-manaus.jpg" muted loop playsinline aria-label="Manaus"></video><figcaption class="hand">Manaus</figcaption></figure>
   </div>
   <div class="stats">
     <div class="postit p1"><b>60</b> peças</div>
@@ -199,18 +208,40 @@
 <section class="formats" id="formatos">
   <h2>O que chega na sua pasta</h2>
   <div class="fmt-grid">
-    <figure class="card tape rot-l"><div class="media m-display"><video data-src="assets/video/display-salvador.mp4" poster="assets/video/display-salvador.jpg" muted loop playsinline aria-label="Display 300 por 250"></video></div><figcaption><b>Display</b><span>300×250 e outros tamanhos de banner</span></figcaption></figure>
-    <figure class="card tape rot-r"><div class="media m-feed"><video data-src="assets/video/feed.mp4" poster="assets/video/feed.jpg" muted loop playsinline aria-label="Feed 1080 por 1080"></video></div><figcaption><b>Feed</b><span>1080×1080</span></figcaption></figure>
-    <figure class="card tape rot-l2"><div class="media m-tall"><video data-src="assets/video/reels.mp4" poster="assets/video/reels.jpg" muted loop playsinline aria-label="Stories e Reels 1080 por 1920"></video></div><figcaption><b>Stories e Reels</b><span>1080×1920</span></figcaption></figure>
-    <figure class="card tape rot-r2"><div class="media m-tall"><video data-src="assets/video/totem.mp4" poster="assets/video/totem.jpg" muted loop playsinline aria-label="Totem de loja 1080 por 1920"></video></div><figcaption><b>Totem da loja</b><span>1080×1920, DOOH</span></figcaption></figure>
-    <figure class="card tape rot-l wide"><div class="media m-tv"><video data-src="assets/video/tv.mp4" poster="assets/video/tv.jpg" muted loop playsinline aria-label="TV e painel 1920 por 1080"></video></div><figcaption><b>TV e painel</b><span>1920×1080</span></figcaption></figure>
-    <figure class="card tape rot-r wide"><div class="media m-led"><video data-src="assets/video/led.mp4" poster="assets/video/led.jpg" muted loop playsinline aria-label="Faixa de LED 3840 por 240"></video></div><figcaption><b>Faixa de LED</b><span>3840×240, gôndola e checkout</span></figcaption></figure>
+    <figure class="card tape rot-l"><div class="media m-display"><video data-src="assets/video/display-salvador.mp4" preload="none" data-poster="assets/video/display-salvador.jpg" muted loop playsinline aria-label="Display 300 por 250"></video></div><figcaption><b>Display</b><span>300×250 e outros tamanhos de banner</span></figcaption></figure>
+    <figure class="card tape rot-r"><div class="media m-feed"><video data-src="assets/video/feed.mp4" preload="none" data-poster="assets/video/feed.jpg" muted loop playsinline aria-label="Feed 1080 por 1080"></video></div><figcaption><b>Feed</b><span>1080×1080</span></figcaption></figure>
+    <figure class="card tape rot-l2"><div class="media m-tall"><video data-src="assets/video/reels.mp4" preload="none" data-poster="assets/video/reels.jpg" muted loop playsinline aria-label="Stories e Reels 1080 por 1920"></video></div><figcaption><b>Stories e Reels</b><span>1080×1920</span></figcaption></figure>
+    <figure class="card tape rot-r2"><div class="media m-tall"><video data-src="assets/video/totem.mp4" preload="none" data-poster="assets/video/totem.jpg" muted loop playsinline aria-label="Totem de loja 1080 por 1920"></video></div><figcaption><b>Totem da loja</b><span>1080×1920, DOOH</span></figcaption></figure>
+    <figure class="card tape rot-l wide"><div class="media m-tv"><video data-src="assets/video/tv.mp4" preload="none" data-poster="assets/video/tv.jpg" muted loop playsinline aria-label="TV e painel 1920 por 1080"></video></div><figcaption><b>TV e painel</b><span>1920×1080</span></figcaption></figure>
+    <figure class="card tape rot-r wide"><div class="media m-led"><video data-src="assets/video/led.mp4" preload="none" data-poster="assets/video/led.jpg" muted loop playsinline aria-label="Faixa de LED 3840 por 240"></video></div><figcaption><b>Faixa de LED</b><span>3840×240, gôndola e checkout</span></figcaption></figure>
   </div>
-  <div class="files">
-    <p class="hand files-title">e em cada formato:</p>
-    <ul class="chips">
-      <li>MP4 de 10 s e 15 s</li><li>GIF</li><li>HTML5 (zip)</li><li>JPG e PNG de backup</li>
-    </ul>
+  <div class="types" data-types>
+    <p class="hand files-title">e cada peça sai no arquivo que a mídia pede. clica pra ver:</p>
+    <div class="type-tabs" role="tablist" aria-label="Tipo de arquivo">
+      <button type="button" role="tab" aria-selected="true" data-type="mp4">MP4</button>
+      <button type="button" role="tab" aria-selected="false" data-type="html5">HTML5</button>
+      <button type="button" role="tab" aria-selected="false" data-type="gif">GIF</button>
+      <button type="button" role="tab" aria-selected="false" data-type="jpg">Estático</button>
+    </div>
+    <div class="type-stage">
+      <figure class="type-piece tp-feed card tape rot-l2" data-piece="feed" data-w="1080" data-h="1080">
+        <div class="type-screen">
+          <video class="layer on" data-layer="mp4" data-src="assets/video/feed.mp4" preload="none" data-poster="assets/video/feed.jpg" muted loop playsinline aria-label="Feed 1080 por 1080, MP4"></video>
+        </div>
+        <figcaption><b>Feed</b><span>1080×1080</span></figcaption>
+      </figure>
+      <figure class="type-piece tp-display card tape rot-r" data-piece="display" data-w="300" data-h="250">
+        <div class="type-screen">
+          <video class="layer on" data-layer="mp4" data-src="assets/video/display-sao-paulo.mp4" preload="none" data-poster="assets/video/display-sao-paulo.jpg" muted loop playsinline aria-label="Banner 300 por 250, MP4"></video>
+        </div>
+        <figcaption><b>Banner</b><span>300×250</span></figcaption>
+      </figure>
+      <div class="type-info" aria-live="polite">
+        <p class="type-name">MP4</p>
+        <p class="type-desc">Vídeo de 10 s e 15 s, pra redes sociais e pra todas as telas: TV, totem, painel e LED.</p>
+        <p class="hand type-note">mesma peça, mesmo preço, em cada arquivo ✓</p>
+      </div>
+    </div>
   </div>
   <ul class="checklist">
     <li><b>Relatório de conferência.</b> Cada preço, data e texto conferido com a sua planilha, peça por peça.</li>
@@ -264,11 +295,11 @@
   </div>
   <div class="faq">
     <h2>Perguntas</h2>
-    <details><summary>Vocês fazem a criação?</summary><p>A ideia é de vocês: a gente parte da peça aprovada. Se ainda não existe uma master animada, a gente monta a partir do seu KV.</p></details>
-    <details><summary>Quais formatos vocês entregam?</summary><p>Banners de display, feed, stories e reels, totem, TV, painel e faixa de LED. Tem uma tela com spec própria? Manda a spec que a gente entrega nela.</p></details>
-    <details><summary>E se um preço mudar depois da entrega?</summary><p>Ajustamos em 1 dia útil. Erro nosso a gente corrige sem custo.</p></details>
-    <details><summary>Os arquivos saem com a marca de vocês?</summary><p>Não. Saem com os nomes e o padrão de pasta que vocês usam, prontos pra mandar pro cliente ou pra mídia.</p></details>
-    <details><summary>Quanto custa?</summary><p>Depende do volume: trabalhamos por campanha ou por plano mensal. Conta pra gente o tamanho da operação que mandamos a proposta.</p></details>
+    <details><summary>Vocês fazem a criação?</summary><div class="faq-a"><p>A ideia é de vocês: a gente parte da peça aprovada. Se ainda não existe uma master animada, a gente monta a partir do seu KV.</p></div></details>
+    <details><summary>Quais formatos vocês entregam?</summary><div class="faq-a"><p>Banners de display, feed, stories e reels, totem, TV, painel e faixa de LED. Tem uma tela com spec própria? Manda a spec que a gente entrega nela.</p></div></details>
+    <details><summary>E se um preço mudar depois da entrega?</summary><div class="faq-a"><p>Ajustamos em 1 dia útil. Erro nosso a gente corrige sem custo.</p></div></details>
+    <details><summary>Os arquivos saem com a marca de vocês?</summary><div class="faq-a"><p>Não. Saem com os nomes e o padrão de pasta que vocês usam, prontos pra mandar pro cliente ou pra mídia.</p></div></details>
+    <details><summary>Quanto custa?</summary><div class="faq-a"><p>Depende do volume: trabalhamos por campanha ou por plano mensal. Conta pra gente o tamanho da operação que mandamos a proposta.</p></div></details>
   </div>
 </section>
 
@@ -291,6 +322,7 @@
   <p>Pomarê é uma marca fictícia, criada pra demonstração. Todas as peças desta página são de uma campanha de demonstração.</p>
 </footer>
 
+<script src="assets/js/lenis.min.js" defer></script>
 <script src="script.js" defer></script>
 </body>
 </html>
