@@ -1,103 +1,9 @@
-// Bornato.com: smooth scroll, reveal on scroll, lazy loops, file-type switcher, video player, FAQ, e-mail menu.
+// Bornato.com: reveals, media, proof sheet, FAQ and contact menu.
 (() => {
   const root = document.documentElement;
   root.classList.add("js");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const calm = motion.matches;
-  const header = document.querySelector(".top");
-  const headH = () => (header ? header.offsetHeight : 0) + 14;
-
-  /* 1. Keep the OS preference unless this visitor opts into smooth scrolling. */
-  const smoothButton = header.querySelector("[data-smooth]");
-  const preference = "bornato.smoothScroll";
-  let optedIn = false;
-  try { optedIn = localStorage.getItem(preference) === "on"; } catch {}
-  const smooth = () => !motion.matches || optedIn;
-  let lenis;
-  try {
-    if (window.Lenis) {
-      lenis = new window.Lenis({
-        autoRaf: true, lerp: 0.1, smoothWheel: smooth(), anchors: false,
-        // The site handles reduced motion, including explicit opt-in, below.
-        respectReducedMotion: false
-      });
-    }
-  } catch {
-    // The rest of the page and the independent scroll fallback still work.
-  }
-
-  let frame = 0;
-  let destination = 0;
-  let wheeling = false;
-  function cancelScroll() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    wheeling = false;
-  }
-  function updateScrolling() {
-    cancelScroll();
-    smoothButton.hidden = !motion.matches;
-    smoothButton.setAttribute("aria-pressed", String(smooth()));
-    if (lenis) {
-      lenis.options.smoothWheel = smooth();
-      if (!smooth()) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
-    }
-  }
-  smoothButton.addEventListener("click", () => {
-    optedIn = !optedIn;
-    try { localStorage.setItem(preference, optedIn ? "on" : "off"); } catch {}
-    updateScrolling();
-  });
-  motion.addEventListener("change", updateScrolling);
-  updateScrolling();
-
-  const ease = t => 1 - (1 - t) ** 3;
-  // Used only if the local scrolling library fails to load.
-  function fallbackScroll(top, duration) {
-    cancelScroll();
-    const from = window.scrollY;
-    const start = performance.now();
-    destination = Math.max(0, Math.min(top, root.scrollHeight - innerHeight));
-    const tick = now => {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      window.scrollTo({top: from + (destination - from) * ease(t), behavior: "instant"});
-      frame = t < 1 ? requestAnimationFrame(tick) : 0;
-    };
-    frame = requestAnimationFrame(tick);
-  }
-  if (!lenis) {
-    for (const event of ["keydown", "touchstart", "pointerdown", "resize"]) {
-      window.addEventListener(event, cancelScroll, {passive: true});
-    }
-    window.addEventListener("wheel", event => {
-      if (!smooth() || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
-          !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
-          event.target.closest?.("[data-lenis-prevent]")) {
-        cancelScroll();
-        return;
-      }
-      event.preventDefault();
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-      fallbackScroll((frame && wheeling ? destination : scrollY) + event.deltaY * unit, 360);
-      wheeling = true;
-    }, {passive: false});
-  }
-  const goTo = (target) => {
-    const top = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY - headH();
-    if (lenis) lenis.scrollTo(top, { duration: 1, easing: ease, immediate: !smooth() });
-    else if (smooth()) fallbackScroll(top, 1000);
-    else window.scrollTo({ top, behavior: "instant" });
-  };
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    const id = a.getAttribute("href").slice(1);
-    const el = id === "inicio" || id === "" ? 0 : document.getElementById(id);
-    if (el === null) return;
-    e.preventDefault();
-    goTo(el);
-    history.replaceState(null, "", "#" + id);
-  });
 
   /* 2. reveal blocks as they come into view */
   const revealSel = [
@@ -414,12 +320,7 @@
   }, { threshold: .15 });
   cityVisibility.observe(sheet);
   cityVisibility.observe(proof);
-  const resizeSheet = () => {
-    sheet.toggleAttribute("data-lenis-prevent", sheet.scrollHeight > sheet.clientHeight);
-    keepRowVisible();
-  };
-  resizeSheet();
-  if ("ResizeObserver" in window) new ResizeObserver(resizeSheet).observe(sheet);
+  if ("ResizeObserver" in window) new ResizeObserver(keepRowVisible).observe(sheet);
   showPrice();
 
   /* 5. One player for all three audiences. Each film has a shareable fragment. */
@@ -502,7 +403,6 @@
       button.addEventListener("click", () => {
         selectFilm(button);
         history.replaceState(null, "", "#" + button.dataset.audience);
-        if (box.getBoundingClientRect().bottom > window.innerHeight) goTo(box);
         startFilm();
       });
     }
