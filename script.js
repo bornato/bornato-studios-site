@@ -87,13 +87,13 @@
     "display-salvador": [221199, 500000],
     "display-sao-paulo": [205292, 500000],
     "story": [1926265, 2000000],
-    "feed.gif": [2282206, 5000000],
+    "feed.gif": [4055907, 5000000],
     "feed.zip": [351097, 600000],
     "feed-steps.gif": [420278, 5000000],
     "feed-steps": [263236, 2000000],
     "feed-steps.zip": [351096, 600000],
     "feed.jpg": [163857, 750000],
-    "display-sao-paulo.gif": [141153, 150000],
+    "display-sao-paulo.gif": [76510, 150000],
     "display-sao-paulo.zip": [351099, 600000],
     "display-sao-paulo-steps.gif": [84184, 150000],
     "display-sao-paulo-steps": [57977, 500000],
@@ -181,7 +181,7 @@
         } else {
           layer = new Image();
           layer.alt = title;
-          layer.src = "assets/tipos/" + name + suffix + ext + "?v=pomare2";
+          layer.src = "assets/tipos/" + name + suffix + ext + (format === "gif" && !steps ? "?v=pomare3" : "?v=pomare2");
         }
         layer.className = "layer";
         layer.dataset.layer = format;
