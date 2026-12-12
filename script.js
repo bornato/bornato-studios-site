@@ -219,8 +219,9 @@
   const offerButton = proof.querySelector("button");
   let selectedRow = rows.find(row => row.getAttribute("aria-pressed") === "true");
   let rotationPaused = false;
-  let rotationTimer;
-  const visibleParts = new Set();
+  let manualPlay = false;
+  let previewVisible = false;
+  let playbackAttempt = 0;
 
   function keepRowVisible() {
     if (sheet.scrollHeight <= sheet.clientHeight) return;
@@ -232,96 +233,122 @@
     else if (row.bottom > bottom) sheet.scrollTop += row.bottom - bottom;
   }
 
-  function updateRotation() {
-    clearTimeout(rotationTimer);
+  function showPoster() {
+    offers.hidden = true;
+    preview.hidden = false;
+    offerButton.textContent = "▶ Ver as ofertas desta praça";
+  }
+
+  function updateCity() {
+    const [city, product, price] = Array.from(selectedRow.children, cell => cell.textContent);
+    const key = "display-" + selectedRow.dataset.city;
+    const poster = "assets/video/" + key + ".jpg?v=pomare2";
+    playbackAttempt++;
+    offers.pause();
+    offers.removeAttribute("src");
+    offers.load();
+    showPoster();
+    preview.style.visibility = preview.getAttribute("src") === poster && preview.complete ? "" : "hidden";
+    preview.alt = product + " em " + city + " por " + price;
+    preview.src = poster;
+    summary.textContent = city + " · " + price;
+    offers.setAttribute("aria-label", "Ofertas em " + city);
+    showSize(proof.querySelector("[data-city-weight]"), key, "MP4");
+  }
+
+  function stopOnError() {
+    rotationPaused = true;
+    manualPlay = false;
+    offers.removeAttribute("src");
+    offers.load();
+    showPoster();
+    updatePlayback();
+  }
+
+  function updatePlayback() {
     rotation.hidden = motion.matches;
+    offerButton.hidden = !motion.matches;
     rotation.classList.toggle("is-paused", rotationPaused);
     rotationLabel.textContent = rotationPaused ? "Retomar troca automática" : "Pausar troca automática";
 
-    const running = !rotationPaused && !motion.matches && !document.hidden &&
-      visibleParts.size === 2 && offers.hidden && !sheet.contains(document.activeElement);
-    summary.setAttribute("aria-live", running ? "off" : "polite");
-    if (running) {
-      rotationTimer = setTimeout(() => {
-        selectCity(rows[(rows.indexOf(selectedRow) + 1) % rows.length]);
-      }, 5000);
-    }
-  }
-
-  function showPrice() {
-    offers.pause();
-    offers.hidden = true;
-    preview.hidden = false;
-    const [city, , price] = selectedRow.children;
-    showSize(proof.querySelector("[data-city-weight]"), "display-" + selectedRow.dataset.city, "MP4");
-    summary.textContent = city.textContent + " · " + price.textContent;
-    offerButton.textContent = "▶ Ver as ofertas desta praça";
-    updateRotation();
-  }
-
-  function selectCity(row) {
-    if (row !== selectedRow) {
-      const [city, product, price] = Array.from(row.children, cell => cell.textContent);
-      selectedRow.setAttribute("aria-pressed", "false");
-      row.setAttribute("aria-pressed", "true");
-      selectedRow = row;
-
-      // Hide the previous offer while the selected city's price art loads.
-      preview.style.visibility = "hidden";
-      preview.onload = () => { preview.style.visibility = ""; };
-      preview.onerror = () => {
-        preview.style.visibility = "";
-        preview.alt = "Veja a oferta na prancha das 10 praças.";
-      };
-      preview.alt = product + " em " + city + " por " + price;
-      preview.src = "assets/video/display-" + row.dataset.city + ".jpg?v=pomare2";
-    }
-    showPrice();
-    keepRowVisible();
-  }
-
-  offers.addEventListener("ended", showPrice);
-  offerButton.addEventListener("click", () => {
-    if (!offers.hidden) {
-      showPrice();
+    const automatic = !motion.matches && !rotationPaused;
+    const running = (automatic || manualPlay) && previewVisible && !document.hidden;
+    summary.setAttribute("aria-live", automatic && running ? "off" : "polite");
+    if (!running) {
+      playbackAttempt++;
+      offers.pause();
       return;
     }
-    const row = selectedRow;
-    preview.hidden = true;
-    offers.src = "assets/video/display-" + row.dataset.city + ".mp4?v=pomare2";
-    offers.hidden = false;
-    summary.textContent = row.firstElementChild.textContent;
-    offerButton.textContent = "Voltar ao preço";
-    updateRotation();
-    offers.play().catch(error => {
-      if (error.name !== "AbortError" && row === selectedRow && !offers.hidden) showPrice();
+    if (!offers.paused) return;
+    if (!offers.hasAttribute("src")) {
+      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=pomare2";
+    }
+    const attempt = ++playbackAttempt;
+    offers.play().then(() => {
+      if (attempt !== playbackAttempt) return;
+      offers.hidden = false;
+      preview.hidden = true;
+      offerButton.textContent = "Voltar ao preço";
+    }).catch(error => {
+      if (attempt === playbackAttempt && error.name !== "AbortError") stopOnError();
     });
+  }
+
+  function selectCity(row, revealRow = true) {
+    selectedRow.setAttribute("aria-pressed", "false");
+    selectedRow = row;
+    selectedRow.setAttribute("aria-pressed", "true");
+    updateCity();
+    if (revealRow) keepRowVisible();
+    updatePlayback();
+  }
+
+  preview.addEventListener("load", () => { preview.style.visibility = ""; });
+  preview.addEventListener("error", () => {
+    preview.style.visibility = "";
+    preview.alt = "Veja a oferta na prancha das 10 praças.";
   });
-  sheet.addEventListener("click", (event) => {
+  offers.addEventListener("ended", () => {
+    if (!motion.matches && !rotationPaused) {
+      const next = rows[(rows.indexOf(selectedRow) + 1) % rows.length];
+      selectCity(next, !sheet.contains(document.activeElement));
+    } else {
+      manualPlay = false;
+      showPoster();
+      updatePlayback();
+    }
+  });
+  offers.addEventListener("error", () => {
+    if (offers.error && offers.hasAttribute("src")) stopOnError();
+  });
+  offerButton.addEventListener("click", () => {
+    manualPlay = !manualPlay;
+    if (manualPlay) offers.currentTime = 0;
+    else showPoster();
+    updatePlayback();
+  });
+  sheet.addEventListener("click", event => {
     const row = event.target.closest("[data-city]");
-    if (!row) return;
-    rotationPaused = true;
-    selectCity(row);
+    if (row && row !== selectedRow) selectCity(row);
   });
   rotation.addEventListener("click", () => {
     rotationPaused = !rotationPaused;
-    updateRotation();
+    updatePlayback();
   });
-  sheet.addEventListener("focusin", updateRotation);
-  sheet.addEventListener("focusout", () => queueMicrotask(updateRotation));
-  document.addEventListener("visibilitychange", updateRotation);
-  motion.addEventListener("change", updateRotation);
-  const cityVisibility = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio >= .15) visibleParts.add(entry.target);
-      else visibleParts.delete(entry.target);
-    }
-    updateRotation();
-  }, { threshold: .15 });
-  cityVisibility.observe(sheet);
+  document.addEventListener("visibilitychange", updatePlayback);
+  motion.addEventListener("change", () => {
+    manualPlay = false;
+    if (motion.matches) showPoster();
+    updatePlayback();
+  });
+  const cityVisibility = new IntersectionObserver(([entry]) => {
+    previewVisible = entry.intersectionRatio >= 0.15;
+    updatePlayback();
+  }, { threshold: 0.15 });
   cityVisibility.observe(proof);
   if ("ResizeObserver" in window) new ResizeObserver(keepRowVisible).observe(sheet);
-  showPrice();
+  updateCity();
+  updatePlayback();
 
   /* 5. One player for all three audiences. Each film has a shareable fragment. */
   document.querySelectorAll("[data-player]").forEach((box) => {
