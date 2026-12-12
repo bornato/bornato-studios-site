@@ -29,9 +29,9 @@
 
   /* 2. reveal blocks as they come into view */
   const revealSel = [
-    "section:not(.hero) > h2", ".sub", ".caption-card", ".pov-answer", ".video-frame", ".note-under",
-    ".city-grid figure", ".postit", ".stats-note", ".fmt-grid .card", ".types .files-title", ".type-tabs",
-    ".type-piece", ".type-info", ".checklist li", ".sticky", ".steps li", ".promise p", ".letter",
+    "section:not(.hero) > h2", ".sub", ".video-frame", ".film-actions",
+    ".proof", ".postit", ".stats-note", ".fmt-grid .card", ".types .files-title", ".type-tabs",
+    ".type-piece", ".type-info", ".checklist li", ".steps li", ".promise p", ".letter",
     ".pilot-card", ".faq h2", ".faq details", ".contact > *"
   ].join(",");
   const rv = [...document.querySelectorAll(revealSel)];
@@ -134,24 +134,158 @@
     });
   }
 
-  /* 5. video player */
+  /* Match the spreadsheet row to the original art from that city. */
+  const sheet = document.querySelector(".sheet");
+  const proof = document.querySelector(".proof-print");
+  const preview = proof.querySelector("img");
+  const summary = proof.querySelector("figcaption");
+  const offers = proof.querySelector("video");
+  const offerButton = proof.querySelector("button");
+  const selectedRow = () => sheet.querySelector('[aria-pressed="true"]');
+  function showPrice() {
+    offers.pause();
+    offers.hidden = true;
+    preview.hidden = false;
+    const [city, , price] = selectedRow().children;
+    summary.textContent = city.textContent + " · " + price.textContent;
+    offerButton.textContent = "▶ Ver as ofertas desta praça";
+  }
+  offers.addEventListener("ended", showPrice);
+  offerButton.addEventListener("click", () => {
+    if (!offers.hidden) {
+      showPrice();
+      return;
+    }
+    const row = selectedRow();
+    preview.hidden = true;
+    offers.src = "assets/video/display-" + row.dataset.city + ".mp4";
+    offers.hidden = false;
+    summary.textContent = row.firstElementChild.textContent;
+    offerButton.textContent = "Voltar ao preço";
+    offers.play().catch(() => {
+      if (row === selectedRow()) showPrice();
+    });
+  });
+  sheet.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-city]");
+    if (!row) return;
+    if (row === selectedRow()) {
+      showPrice();
+      return;
+    }
+    const [city, product, price] = Array.from(row.children, cell => cell.textContent);
+    selectedRow().setAttribute("aria-pressed", "false");
+    row.setAttribute("aria-pressed", "true");
+    // Never leave the previous city's price beside the new caption during a slow image request.
+    preview.style.visibility = "hidden";
+    preview.onload = () => { preview.style.visibility = ""; };
+    preview.onerror = () => {
+      preview.style.visibility = "";
+      preview.alt = "Veja a oferta na prancha das 10 praças.";
+    };
+    preview.src = "assets/video/display-" + row.dataset.city + ".jpg";
+    preview.alt = product + " em " + city + " por " + price;
+    showPrice();
+    if (!calm) proof.animate([{scale: ".97"}, {scale: "1"}], {duration: 220});
+  });
+
+  /* 5. One player for all three audiences. Each film has a shareable fragment. */
   document.querySelectorAll("[data-player]").forEach((box) => {
     const v = box.querySelector("video");
+    v.controls = false;
+    const play = box.querySelector(".p-big");
+    const watch = document.querySelector("#filmes");
+    const choices = [...watch.querySelectorAll("button[data-film]")];
+    const download = watch.querySelector("[data-download]");
+    const request = watch.querySelector("[data-sample]");
+    const films = {
+      agencias: {
+        description: "A agência aprova o KV. A gente adapta pra 10 praças e 6 formatos, sem assinar as peças.",
+        action: "Pedir uma amostra pra agência",
+        message: "Quero combinar uma amostra com o KV da agência. Como funciona?"
+      },
+      dooh: {
+        description: "O anunciante mandou uma peça. Veja a adaptação pra TV do caixa, totem e faixa de LED.",
+        action: "Conversar sobre meu circuito",
+        message: "Quero orçar uma campanha pra nossa rede de telas. Podemos conferir as especificações do circuito?"
+      },
+      varejo: {
+        description: "Da planilha da semana à loja, veja como a gente confere o preço de cada praça.",
+        action: "Orçar minha campanha de varejo",
+        message: "Quero orçar as ofertas da semana por loja. Podemos falar sobre o volume e o prazo?"
+      }
+    };
+    let duration = 21;
     const fill = box.querySelector(".p-fill"), track = box.querySelector(".p-track"), time = box.querySelector(".p-time");
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     const sync = () => {
-      const d = v.duration || 49.5, p = (v.currentTime / d) * 100;
+      const d = v.duration || duration, p = (v.currentTime / d) * 100;
       fill.style.width = p + "%"; track.setAttribute("aria-valuenow", Math.round(p));
       time.textContent = fmt(v.currentTime) + " / " + fmt(d);
     };
-    const toggle = () => { if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); };
-    box.querySelector(".p-big").addEventListener("click", () => { v.muted = false; v.play().catch(() => {}); });
+    function selectFilm(choice) {
+      const {audience, film, seconds} = choice.dataset;
+      const {description, action, message} = films[audience];
+      box.dataset.film = film;
+      const source = "assets/video/" + film + ".mp4";
+      if (source !== v.getAttribute("src")) {
+        v.pause();
+        box.classList.remove("playing", "started");
+        duration = Number(seconds);
+        v.dataset.poster = "assets/img/" + film + "-poster.jpg";
+        v.poster = v.dataset.poster;
+        v.src = source;
+        v.load();
+        sync();
+      }
+      for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
+      v.setAttribute("aria-label", description);
+      play.querySelector("span").textContent = seconds + " s";
+      watch.querySelector(".film-copy").textContent = description;
+      request.textContent = action + " ↗";
+      request.href = "https://wa.me/5511945312453?text=" + encodeURIComponent("Oi, Charles! " + message);
+      download.href = source;
+      download.download = "Bornato-Studios-" + audience + ".mp4";
+    }
+    function openSharedFilm() {
+      const button = choices.find(item => item.dataset.audience === location.hash.slice(1));
+      if (button) selectFilm(button);
+    }
+    for (const button of choices) {
+      button.addEventListener("click", () => {
+        selectFilm(button);
+        history.replaceState(null, "", "#" + button.dataset.audience);
+      });
+    }
+    selectFilm(choices.find(item => item.dataset.audience === location.hash.slice(1)) || choices[0]);
+    window.addEventListener("hashchange", openSharedFilm);
+    const toggle = () => {
+      if (!v.paused && !v.ended) {
+        v.pause();
+        return;
+      }
+      v.play().catch(error => {
+        if (error.name !== "AbortError") {
+          v.controls = true;
+          play.hidden = true;
+          box.querySelector(".p-bar").hidden = true;
+        }
+      });
+    };
+    play.addEventListener("click", toggle);
     box.querySelector(".p-play").addEventListener("click", toggle);
     v.addEventListener("click", toggle);
-    v.addEventListener("play", () => box.classList.add("playing", "started"));
+    v.addEventListener("play", () => {
+      box.classList.add("playing", "started");
+      if (document.activeElement === play) box.querySelector(".p-play").focus({preventScroll:true});
+    });
     v.addEventListener("pause", () => box.classList.remove("playing"));
     v.addEventListener("ended", () => { box.classList.remove("playing", "started"); });
     v.addEventListener("timeupdate", sync); v.addEventListener("loadedmetadata", sync);
+    const offscreen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && !document.fullscreenElement && !v.webkitDisplayingFullscreen) v.pause();
+    });
+    offscreen.observe(v);
     const vol = box.querySelector(".p-volume");
     const paintVol = () => {
       const lv = v.muted ? 0 : v.volume;
@@ -212,7 +346,8 @@
   const close = () => { menu.hidden = true; openFor = null; };
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="mailto:"]');
-    if (!a) { if (!menu.contains(e.target)) close(); return; }
+    if (menu.contains(e.target)) return;
+    if (!a) { close(); return; }
     e.preventDefault();
     if (openFor === a) { close(); return; }
     const url = new URL(a.href); const to = decodeURIComponent(url.pathname); const su = url.searchParams.get("subject") || "";
@@ -225,7 +360,8 @@
     menu.hidden = false; openFor = a;
     const r = a.getBoundingClientRect(), mw = menu.offsetWidth;
     menu.style.left = Math.max(10, Math.min(window.innerWidth - mw - 10, r.left + r.width / 2 - mw / 2)) + "px";
-    menu.style.top = r.bottom + window.scrollY + 10 + "px";
+    const below = r.bottom + menu.offsetHeight + 10 <= innerHeight;
+    menu.style.top = window.scrollY + (below ? r.bottom + 10 : r.top - menu.offsetHeight - 10) + "px";
   });
   menu.addEventListener("click", (e) => {
     const b = e.target.closest("[data-copy]");
