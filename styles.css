@@ -560,3 +560,22 @@ iframe.layer{border:0;transform:scale(var(--s,1));transform-origin:0 0;backgroun
 @media(min-width:681px) and (max-width:800px){
   .card:not(.wide) figcaption .weight{font-size:.875rem}
 }
+
+/* A manual scroll preference only appears when the OS requests less movement. */
+[data-smooth]:not([hidden]){
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  border:0;background:none;color:var(--ink);font:700 .9375rem "Barlow",sans-serif;
+  padding:.5rem .25rem;cursor:pointer;white-space:nowrap
+}
+[data-smooth]::before{
+  content:"";width:2rem;height:1.1rem;border:2px solid var(--ink);border-radius:1rem;
+  background:radial-gradient(circle at .56rem 50%,var(--ink) .36rem,transparent .39rem) var(--white)
+}
+[data-smooth][aria-pressed=true]::before{
+  background:radial-gradient(circle at 1.44rem 50%,var(--ink) .36rem,transparent .39rem) var(--yellow)
+}
+[data-smooth]:focus-visible{outline:3px solid #2253bb;outline-offset:2px}
+@media(max-width:1080px){
+  .top:has([data-smooth]:not([hidden])){flex-wrap:wrap;row-gap:.3rem}
+  [data-smooth]:not([hidden]){order:3;flex-basis:100%;padding:.25rem;min-height:2rem}
+}
