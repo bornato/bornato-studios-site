@@ -2,7 +2,8 @@
 (() => {
   const root = document.documentElement;
   root.classList.add("js");
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = motion.matches;
   const header = document.querySelector(".top");
   const headH = () => (header ? header.offsetHeight : 0) + 14;
 
@@ -49,7 +50,10 @@
 
   /* 3. loops: posters and files load near the screen, play only on screen */
   const loadMedia = (v) => {
-    if (v.dataset.poster && !v.poster) v.poster = v.dataset.poster;
+    if (v.dataset.poster && !v.poster) {
+      v.poster = v.dataset.poster;
+      if (v.closest(".type-screen")) v.parentElement.style.backgroundImage = 'url("' + v.poster + '")';
+    }
     if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src;
   };
   const loops = [...document.querySelectorAll("video[data-src]")];
@@ -59,135 +63,287 @@
   const onScreen = new IntersectionObserver((ents) => {
     for (const e of ents) {
       const v = e.target;
-      if (e.isIntersecting && !v.closest(".layer:not(.on)")) { loadMedia(v); v.play().catch(() => {}); }
+      if (e.isIntersecting && (!motion.matches || v.closest(".type-screen")) && !v.closest(".layer:not(.on)")) { loadMedia(v); v.play().catch(() => {}); }
       else if (!v.paused) v.pause();
     }
   }, { rootMargin: "80px 0px" });
   loops.forEach((v) => { near.observe(v); onScreen.observe(v); });
   document.querySelectorAll("video[data-poster]:not([data-src])").forEach((v) => near.observe(v));
 
-  /* 4. file-type switcher */
+  /* Measured exports. Decimal KB and MB, as in the campaign brief. */
+  const sizes = {
+    "feed": [960645, 2000000],
+    "totem": [1234723, 2000000],
+    "tv": [1323857, 2000000],
+    "led": [777528, 2000000],
+    "display-belo-horizonte": [206922, 500000],
+    "display-brasilia": [214544, 500000],
+    "display-florianopolis": [205392, 500000],
+    "display-fortaleza": [208204, 500000],
+    "display-goiania": [220315, 500000],
+    "display-manaus": [200813, 500000],
+    "display-porto-alegre": [209910, 500000],
+    "display-rio-de-janeiro": [213827, 500000],
+    "display-salvador": [221199, 500000],
+    "display-sao-paulo": [205292, 500000],
+    "story": [1926265, 2000000],
+    "feed.gif": [2282206, 5000000],
+    "feed.zip": [351097, 600000],
+    "feed-steps.gif": [420278, 5000000],
+    "feed-steps": [263236, 2000000],
+    "feed-steps.zip": [351096, 600000],
+    "feed.jpg": [163857, 750000],
+    "display-sao-paulo.gif": [141153, 150000],
+    "display-sao-paulo.zip": [351099, 600000],
+    "display-sao-paulo-steps.gif": [84184, 150000],
+    "display-sao-paulo-steps": [57977, 500000],
+    "display-sao-paulo-steps.zip": [351098, 600000],
+    "display-sao-paulo.jpg": [26043, 150000],
+    "agencia": [5096120],
+    "dooh": [8397161],
+    "a-conta": [15007505]
+  };
+  const fileSize = bytes => {
+    const mb = bytes >= 1000000;
+    const size = bytes / (mb ? 1000000 : 1000);
+    return size.toLocaleString("pt-BR", { maximumFractionDigits: mb ? 2 : 1 }) + (mb ? " MB" : " KB");
+  };
+  function showSize(label, key, format) {
+    const [bytes, cap] = sizes[key];
+    label.dataset.valid = String(bytes <= cap);
+    const amount = document.createElement("span");
+    amount.textContent = fileSize(bytes) + " / " + fileSize(cap);
+    const labelFormat = document.createElement("bdi");
+    labelFormat.textContent = format;
+    label.replaceChildren(labelFormat, " ", amount);
+    label.title = bytes.toLocaleString("pt-BR") + " bytes de " + cap.toLocaleString("pt-BR") + " permitidos na demonstração";
+  }
+  document.querySelectorAll("[data-export]").forEach(el => showSize(el, el.dataset.export, "MP4"));
+
+  /* File format and motion are independent. JPG is a single backup image. */
   const types = document.querySelector("[data-types]");
   if (types) {
-    const files = {
-      feed: { html5: "assets/tipos/html5-feed/index.html", gif: "assets/tipos/feed.gif", jpg: "assets/tipos/feed.jpg" },
-      display: { html5: "assets/tipos/html5-display/index.html", gif: "assets/tipos/display.gif", jpg: "assets/tipos/display.jpg" }
-    };
-    const info = {
-      mp4: ["MP4", "Vídeo de 10 s e 15 s, pra redes sociais e pra todas as telas: TV, totem, painel e LED."],
-      html5: ["HTML5", "Banner animado em .zip, leve e clicável, pronto pra subir na mídia. Esse aqui é o arquivo de verdade, rodando no seu navegador."],
-      gif: ["GIF", "Animação leve pra onde o vídeo não roda: e-mail marketing, portais e mídias mais antigas."],
-      jpg: ["Estático", "JPG e PNG de backup, pra quando a mídia pede imagem fixa ou o HTML5 não carrega."]
-    };
+    const tabs = [...types.querySelectorAll("[data-type]")];
+    const modes = [...types.querySelectorAll("[data-mode]")];
     const pieces = [...types.querySelectorAll(".type-piece")];
-    const fit = (piece) => {
-      const scr = piece.querySelector(".type-screen");
-      scr.style.setProperty("--s", scr.clientWidth / Number(piece.dataset.w));
+    const info = {
+      mp4: ["MP4", "Vídeo de 10 segundos pra redes sociais, TV e telas de loja."],
+      html5: ["HTML5", "O banner roda no navegador. O peso inclui o ZIP completo, com código e imagens."],
+      gif: ["GIF", "No banner de 300×250, até a versão animada cabe em 150 KB."],
+      jpg: ["JPG", "Uma imagem fixa da primeira oferta, pra usar como alternativa ao banner animado."]
     };
-    if ("ResizeObserver" in window) { const rz = new ResizeObserver(() => pieces.forEach(fit)); pieces.forEach((p) => rz.observe(p)); }
-    pieces.forEach(fit);
-    const make = (piece, type) => {
-      const src = files[piece.dataset.piece][type];
-      let el;
-      if (type === "html5") {
-        el = document.createElement("iframe");
-        el.title = "Banner HTML5 " + piece.dataset.w + "×" + piece.dataset.h; el.loading = "lazy";
-        el.setAttribute("scrolling", "no"); el.tabIndex = -1;
-        el.style.width = piece.dataset.w + "px"; el.style.height = piece.dataset.h + "px";
-        el.dataset.src = src;
-      } else {
-        el = document.createElement("img"); el.alt = piece.querySelector("b").textContent + " " + piece.dataset.w + "×" + piece.dataset.h + ", " + info[type][0];
-        el.decoding = "async"; el.dataset.src = src;
+    let format = calm ? "jpg" : "mp4";
+    let mode = "motion";
+    // Use layout width so the rotation and hover effects do not change the iframe scale.
+    const resize = new ResizeObserver(entries => {
+      for (const { target, contentRect } of entries) {
+        target.style.setProperty("--s", contentRect.width / Number(target.closest("[data-w]").dataset.w));
       }
-      el.className = "layer"; el.dataset.layer = type;
-      piece.querySelector(".type-screen").appendChild(el);
-      return el;
-    };
-    const show = (type) => {
-      types.querySelectorAll(".type-tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.type === type)));
-      pieces.forEach((piece) => {
-        let layer = piece.querySelector('[data-layer="' + type + '"]') || make(piece, type);
-        if (layer.dataset.src) layer.src = layer.dataset.src + (type === "gif" ? "?t=" + Date.now() : ""); // restart the animation each time
-        piece.querySelectorAll(".layer").forEach((l) => {
-          const on = l === layer; l.classList.toggle("on", on);
-          if (l.tagName === "VIDEO") { if (on) { loadMedia(l); l.currentTime = 0; l.play().catch(() => {}); } else l.pause(); }
-          if (l.tagName === "IFRAME" && !on) setTimeout(() => { if (!l.classList.contains("on")) l.removeAttribute("src"); }, 450);
-        });
+    });
+    for (const piece of pieces) {
+      resize.observe(piece.querySelector(".type-screen"));
+    }
+    function switchLayer(piece, initial) {
+      const name = piece.dataset.piece;
+      const base = name === "feed" ? name : "display-sao-paulo";
+      const steps = mode === "steps" && format !== "jpg";
+      const suffix = steps ? "-steps" : "";
+      const ext = { mp4: "", html5: ".zip", gif: ".gif", jpg: ".jpg" }[format];
+      const key = base + suffix + ext;
+      const screen = piece.querySelector(".type-screen");
+      const video = screen.querySelector("video");
+      const title = piece.querySelector("b").textContent + ", " + info[format][0] +
+        (format === "jpg" ? "" : steps ? ", passo a passo" : ", animado");
+      showSize(piece.querySelector(".weight"), key, format === "html5" ? "ZIP" : info[format][0]);
+      let layer = video;
+      if (format === "mp4") {
+        const source = "assets/video/" + key + ".mp4?v=pomare2";
+        if (source !== video.dataset.src) {
+          video.dataset.src = source;
+          video.src = source;
+        }
+        video.setAttribute("aria-label", title);
+        if (!initial) {
+          loadMedia(video);
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        }
+      } else {
+        video.pause();
+        if (format === "html5") {
+          layer = document.createElement("iframe");
+          layer.title = title;
+          layer.style.width = piece.dataset.w + "px";
+          layer.style.height = piece.dataset.h + "px";
+          if (location.protocol !== "file:") layer.setAttribute("sandbox", "allow-scripts");
+          layer.tabIndex = -1;
+          layer.src = "assets/tipos/html5-" + name + (steps ? "/steps.html" : "/index.html") + "?v=pomare2";
+        } else {
+          layer = new Image();
+          layer.alt = title;
+          layer.src = "assets/tipos/" + name + suffix + ext + "?v=pomare2";
+        }
+        layer.className = "layer";
+        layer.dataset.layer = format;
+        screen.append(layer);
+      }
+      // A static poster stays underneath while the next file loads.
+      for (const old of screen.querySelectorAll(".layer")) {
+        old.classList.toggle("on", old === layer);
+        old.setAttribute("aria-hidden", String(old !== layer));
+        if (old !== layer && old !== video) {
+          if (calm) old.remove();
+          else setTimeout(() => old.remove(), 250);
+        }
+      }
+    }
+    function show(initial = false) {
+      for (const tab of tabs) {
+        tab.setAttribute("aria-selected", String(tab.dataset.type === format));
+        tab.tabIndex = tab.dataset.type === format ? 0 : -1;
+      }
+      types.querySelector(".playback").hidden = format === "jpg";
+      for (const button of modes) button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+      for (const piece of pieces) switchLayer(piece, initial);
+      types.querySelector(".type-name").textContent = info[format][0];
+      types.querySelector(".type-desc").textContent = info[format][1];
+      types.querySelector(".type-note").textContent = format === "jpg" ? "uma oferta por imagem" :
+        mode === "steps" ? "3 ofertas + cartela final, sem transições" : "mesmas ofertas, com movimento";
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => { format = tab.dataset.type; show(); });
+      tab.addEventListener("keydown", event => {
+        const target = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (target == null) return;
+        event.preventDefault();
+        const next = tabs[(target + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
       });
-      const box = types.querySelector(".type-info");
-      box.classList.add("swap");
-      setTimeout(() => {
-        box.querySelector(".type-name").textContent = info[type][0];
-        box.querySelector(".type-desc").textContent = info[type][1];
-        box.classList.remove("swap");
-      }, 180);
-    };
-    types.querySelector(".type-tabs").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-type]"); if (b) show(b.dataset.type);
     });
-    types.querySelector(".type-tabs").addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const bs = [...types.querySelectorAll(".type-tabs button")];
-      const i = bs.findIndex((b) => b.getAttribute("aria-selected") === "true");
-      const n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length];
-      n.focus(); show(n.dataset.type);
-    });
+    modes.forEach(button => button.addEventListener("click", () => {
+      mode = button.dataset.mode;
+      show();
+    }));
+    show(true);
   }
 
   /* Match the spreadsheet row to the original art from that city. */
   const sheet = document.querySelector(".sheet");
+  const rows = [...sheet.querySelectorAll("[data-city]")];
+  const sheetHead = sheet.querySelector(".sheet-head");
+  const rotation = document.querySelector(".city-rotation");
+  const rotationLabel = rotation.querySelector("span");
   const proof = document.querySelector(".proof-print");
   const preview = proof.querySelector("img");
   const summary = proof.querySelector("figcaption");
   const offers = proof.querySelector("video");
   const offerButton = proof.querySelector("button");
-  const selectedRow = () => sheet.querySelector('[aria-pressed="true"]');
+  let selectedRow = rows.find(row => row.getAttribute("aria-pressed") === "true");
+  let rotationPaused = false;
+  let rotationTimer;
+  const visibleParts = new Set();
+
+  function keepRowVisible() {
+    if (sheet.scrollHeight <= sheet.clientHeight) return;
+    const sheetTop = sheet.getBoundingClientRect().top + sheet.clientTop;
+    const top = sheetTop + sheetHead.offsetHeight;
+    const bottom = sheetTop + sheet.clientHeight;
+    const row = selectedRow.getBoundingClientRect();
+    if (row.top < top) sheet.scrollTop += row.top - top;
+    else if (row.bottom > bottom) sheet.scrollTop += row.bottom - bottom;
+  }
+
+  function updateRotation() {
+    clearTimeout(rotationTimer);
+    rotation.hidden = motion.matches;
+    rotation.classList.toggle("is-paused", rotationPaused);
+    rotationLabel.textContent = rotationPaused ? "Retomar troca automática" : "Pausar troca automática";
+
+    const running = !rotationPaused && !motion.matches && !document.hidden &&
+      visibleParts.size === 2 && offers.hidden && !sheet.contains(document.activeElement);
+    summary.setAttribute("aria-live", running ? "off" : "polite");
+    if (running) {
+      rotationTimer = setTimeout(() => {
+        selectCity(rows[(rows.indexOf(selectedRow) + 1) % rows.length]);
+      }, 5000);
+    }
+  }
+
   function showPrice() {
     offers.pause();
     offers.hidden = true;
     preview.hidden = false;
-    const [city, , price] = selectedRow().children;
+    const [city, , price] = selectedRow.children;
+    showSize(proof.querySelector("[data-city-weight]"), "display-" + selectedRow.dataset.city, "MP4");
     summary.textContent = city.textContent + " · " + price.textContent;
     offerButton.textContent = "▶ Ver as ofertas desta praça";
+    updateRotation();
   }
+
+  function selectCity(row) {
+    if (row !== selectedRow) {
+      const [city, product, price] = Array.from(row.children, cell => cell.textContent);
+      selectedRow.setAttribute("aria-pressed", "false");
+      row.setAttribute("aria-pressed", "true");
+      selectedRow = row;
+
+      // Hide the previous offer while the selected city's price art loads.
+      preview.style.visibility = "hidden";
+      preview.onload = () => { preview.style.visibility = ""; };
+      preview.onerror = () => {
+        preview.style.visibility = "";
+        preview.alt = "Veja a oferta na prancha das 10 praças.";
+      };
+      preview.alt = product + " em " + city + " por " + price;
+      preview.src = "assets/video/display-" + row.dataset.city + ".jpg?v=pomare2";
+    }
+    showPrice();
+    keepRowVisible();
+  }
+
   offers.addEventListener("ended", showPrice);
   offerButton.addEventListener("click", () => {
     if (!offers.hidden) {
       showPrice();
       return;
     }
-    const row = selectedRow();
+    const row = selectedRow;
     preview.hidden = true;
-    offers.src = "assets/video/display-" + row.dataset.city + ".mp4";
+    offers.src = "assets/video/display-" + row.dataset.city + ".mp4?v=pomare2";
     offers.hidden = false;
     summary.textContent = row.firstElementChild.textContent;
     offerButton.textContent = "Voltar ao preço";
-    offers.play().catch(() => {
-      if (row === selectedRow()) showPrice();
+    updateRotation();
+    offers.play().catch(error => {
+      if (error.name !== "AbortError" && row === selectedRow && !offers.hidden) showPrice();
     });
   });
   sheet.addEventListener("click", (event) => {
     const row = event.target.closest("[data-city]");
     if (!row) return;
-    if (row === selectedRow()) {
-      showPrice();
-      return;
-    }
-    const [city, product, price] = Array.from(row.children, cell => cell.textContent);
-    selectedRow().setAttribute("aria-pressed", "false");
-    row.setAttribute("aria-pressed", "true");
-    // Never leave the previous city's price beside the new caption during a slow image request.
-    preview.style.visibility = "hidden";
-    preview.onload = () => { preview.style.visibility = ""; };
-    preview.onerror = () => {
-      preview.style.visibility = "";
-      preview.alt = "Veja a oferta na prancha das 10 praças.";
-    };
-    preview.src = "assets/video/display-" + row.dataset.city + ".jpg";
-    preview.alt = product + " em " + city + " por " + price;
-    showPrice();
-    if (!calm) proof.animate([{scale: ".97"}, {scale: "1"}], {duration: 220});
+    rotationPaused = true;
+    selectCity(row);
   });
+  rotation.addEventListener("click", () => {
+    rotationPaused = !rotationPaused;
+    updateRotation();
+  });
+  sheet.addEventListener("focusin", updateRotation);
+  sheet.addEventListener("focusout", () => queueMicrotask(updateRotation));
+  document.addEventListener("visibilitychange", updateRotation);
+  motion.addEventListener("change", updateRotation);
+  const cityVisibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .15) visibleParts.add(entry.target);
+      else visibleParts.delete(entry.target);
+    }
+    updateRotation();
+  }, { threshold: .15 });
+  cityVisibility.observe(sheet);
+  cityVisibility.observe(proof);
+  if ("ResizeObserver" in window) new ResizeObserver(keepRowVisible).observe(sheet);
+  showPrice();
 
   /* 5. One player for all three audiences. Each film has a shareable fragment. */
   document.querySelectorAll("[data-player]").forEach((box) => {
@@ -197,6 +353,7 @@
     const watch = document.querySelector("#filmes");
     const choices = [...watch.querySelectorAll("button[data-film]")];
     const download = watch.querySelector("[data-download]");
+    const bar = box.querySelector(".p-bar");
     const request = watch.querySelector("[data-sample]");
     const films = {
       agencias: {
@@ -215,7 +372,7 @@
         message: "Quero orçar as ofertas da semana por loja. Podemos falar sobre o volume e o prazo?"
       }
     };
-    let duration = 21;
+    let duration = Number(choices[0].dataset.seconds);
     const fill = box.querySelector(".p-fill"), track = box.querySelector(".p-track"), time = box.querySelector(".p-time");
     const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     const sync = () => {
@@ -231,6 +388,9 @@
       if (source !== v.getAttribute("src")) {
         v.pause();
         box.classList.remove("playing", "started");
+        v.controls = false;
+        play.hidden = false;
+        bar.hidden = false;
         duration = Number(seconds);
         v.dataset.poster = "assets/img/" + film + "-poster.jpg";
         v.poster = v.dataset.poster;
@@ -240,10 +400,12 @@
       }
       for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
       v.setAttribute("aria-label", description);
+      play.setAttribute("aria-label", choice.getAttribute("aria-label"));
       play.querySelector("span").textContent = seconds + " s";
       watch.querySelector(".film-copy").textContent = description;
       request.textContent = action + " ↗";
       request.href = "https://wa.me/5511945312453?text=" + encodeURIComponent("Oi, Charles! " + message);
+      download.textContent = "Baixar vídeo · " + fileSize(sizes[film][0]) + " ↓";
       download.href = source;
       download.download = "Bornato-Studios-" + audience + ".mp4";
     }
@@ -251,30 +413,33 @@
       const button = choices.find(item => item.dataset.audience === location.hash.slice(1));
       if (button) selectFilm(button);
     }
+    function startFilm() {
+      v.play().catch(error => {
+        if (error.name === "AbortError") return;
+        v.controls = true;
+        play.hidden = true;
+        bar.hidden = true;
+      });
+    }
     for (const button of choices) {
       button.addEventListener("click", () => {
         selectFilm(button);
         history.replaceState(null, "", "#" + button.dataset.audience);
+        if (box.getBoundingClientRect().bottom > window.innerHeight) goTo(box);
+        startFilm();
       });
     }
     selectFilm(choices.find(item => item.dataset.audience === location.hash.slice(1)) || choices[0]);
     window.addEventListener("hashchange", openSharedFilm);
     const toggle = () => {
-      if (!v.paused && !v.ended) {
-        v.pause();
-        return;
-      }
-      v.play().catch(error => {
-        if (error.name !== "AbortError") {
-          v.controls = true;
-          play.hidden = true;
-          box.querySelector(".p-bar").hidden = true;
-        }
-      });
+      if (!v.paused && !v.ended) v.pause();
+      else startFilm();
     };
     play.addEventListener("click", toggle);
     box.querySelector(".p-play").addEventListener("click", toggle);
-    v.addEventListener("click", toggle);
+    v.addEventListener("click", () => {
+      if (!v.controls) toggle();
+    });
     v.addEventListener("play", () => {
       box.classList.add("playing", "started");
       if (document.activeElement === play) box.querySelector(".p-play").focus({preventScroll:true});
@@ -282,8 +447,11 @@
     v.addEventListener("pause", () => box.classList.remove("playing"));
     v.addEventListener("ended", () => { box.classList.remove("playing", "started"); });
     v.addEventListener("timeupdate", sync); v.addEventListener("loadedmetadata", sync);
+    let videoVisible = false;
     const offscreen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting && !document.fullscreenElement && !v.webkitDisplayingFullscreen) v.pause();
+      const leftScreen = videoVisible && !entry.isIntersecting;
+      videoVisible = entry.isIntersecting;
+      if (leftScreen && !document.fullscreenElement && !v.webkitDisplayingFullscreen) v.pause();
     });
     offscreen.observe(v);
     const vol = box.querySelector(".p-volume");

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="ad.size" content="width=1080,height=1080">
+<title>Pomarê · São Paulo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#63204f radial-gradient(ellipse at 48% 44%,#873369,#63204f 79%);color:#fff8ee;font:bold 3.2vw/1 Arial,sans-serif;text-align:center;--lime:#b9d537;--plum:#64204f}
+body:after{content:"";position:absolute;width:132%;height:62%;left:-12%;top:92%;border-radius:50%;box-shadow:0 0 0 1.65vw #96376d,0 0 0 3.35vw #762858,0 0 0 5vw #96376d,0 0 0 6.7vw #762858,0 0 0 8.35vw #96376d;transform:rotate(-12deg);z-index:-1}
+main,article,#exit{position:absolute;inset:0}
+article{visibility:hidden}
+header{position:absolute;top:6%;left:7%;width:86%;height:8%;display:flex;align-items:center;justify-content:space-between;color:#d1e65a;font-size:3vw;letter-spacing:.05em}
+header img{width:24vw}
+.disc{position:absolute;top:18%;width:46%;left:27%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 40% 25%,#deef72,#b4d135 70%,#a2c52a);box-shadow:0 0 0 .85vw #722459,0 0 0 1.1vw #b9cd5380}
+.photo{position:absolute;inset:5% -4%;width:108%;height:90%;object-fit:contain}
+.badge{position:absolute;bottom:6%;right:-7%;display:grid;place-items:center;width:29%;aspect-ratio:1;border-radius:50%;background:#fff8ee;color:var(--plum);font-size:5vw;transform:rotate(-12deg);box-shadow:0 .55vw 0 #53214355;letter-spacing:-.04em}
+.copy{position:absolute;left:4%;width:92%;top:65%;height:27%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.product{font-size:5.1vw;line-height:1.04;text-wrap:balance}
+.old{font-size:2.9vw}.old s{text-decoration-color:var(--lime);text-decoration-thickness:.09em}
+.price{display:flex;align-items:center;justify-content:center;font-size:17vw;line-height:.82;letter-spacing:-.055em}
+.price small{font-size:.235em;text-align:right;line-height:1.15;letter-spacing:0;margin-right:.12em;align-self:end}
+.price i{display:block;font:700 .7em Arial}
+.price b{font-size:.46em;letter-spacing:-.035em}
+.price sup{font-size:.21em;letter-spacing:0}
+.price span{display:grid;gap:.09em;justify-items:start;align-self:start}
+.dates,.end strong{position:absolute;bottom:3.3%;left:14%;width:72%;height:5%;display:grid;place-items:center;background:var(--lime);border-radius:20vw;color:#292216;font-size:2.75vw}
+.end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh}
+.end img{width:33%}.end em{font:inherit;font-size:3.6vw;color:#d5ea62}
+.end b{font-size:9vw}.end strong{position:static;width:auto;padding:0 4vw;font-size:3.75vw;height:8vh}
+.end span{background:#fff8ee;color:var(--plum);padding:1.8vh 4vw;border-radius:10vw}
+.end p{font:500 2.9vw/1.25 Arial;width:82%;margin:3vh 0 0}
+.wide .disc{left:5%;width:43%;top:24%}
+.wide .copy{left:53%;width:44%;top:21%;height:55%}
+.wide .product{font-size:6.1vw;min-height:2.1em;display:grid;align-items:end}
+.wide .price{font-size:18vw}
+.wide .dates{bottom:7%;height:9%;width:78%;left:11%;font-size:3.3vw}
+.wide header{font-size:3.25vw;top:7%}
+.wide .old{font-size:3.85vw}
+.tv .disc{width:37%;left:7%;top:16%}
+.tv header{left:6%;width:88%;font-size:2.1vw;top:5%}
+.tv header img{width:15vw}
+.tv .copy{left:49%;width:48%;height:58%;top:18%}
+.tv .product{font-size:4.1vw}.tv .price{font-size:14vw}.tv .old{font-size:2.55vw}
+.tv .badge{font-size:4vw}
+.tv .dates{font-size:1.95vw;width:54%;left:23%;bottom:5%}
+.tv .end img{width:20%}.tv .end b{font-size:6vw}
+.tv .end strong,.tv .end em,.tv .end span{font-size:2.25vw}
+.tv .end p{font-size:1.7vw;width:66%}
+.tall header{top:9%}.tall .disc{width:62%;left:19%;top:21%}
+.tall .badge{font-size:6.4vw}.tall .product{font-size:6.4vw}
+.tall .copy{top:59%;height:23%}.tall .old{font-size:3.5vw}
+.tall .price{font-size:24vw}.tall .dates{bottom:9%;width:81%;left:9.5%;font-size:3.25vw}
+.tall .end img{width:42%}.tall .end p{font-size:3.8vw}
+.led:after{left:76%;top:91%;width:46%;box-shadow:0 0 0 .4vw #96376d,0 0 0 .8vw #762858,0 0 0 1.2vw #96376d}
+.led header{left:2%;width:11%;top:0;height:100%;flex-direction:column;justify-content:center;gap:9vh;font-size:.88vw}
+.led header img{width:9vw}.led .disc{width:5.4%;left:16%;top:7%;box-shadow:0 0 0 .1vw #722459,0 0 0 .14vw #b9cd5380}
+.led .badge{width:48%;font-size:.94vw;right:-21%;bottom:45%;box-shadow:none}
+.led .copy{left:24%;width:52%;height:100%;top:0;flex-direction:row}
+.led .product{font-size:2.12vw;width:47%}.led .price{font-size:5.4vw;min-width:29%}.led .old{font-size:1.4vw}
+.led .dates{font-size:1.19vw;left:78%;width:20%;height:68%;bottom:16%;padding:0 2vw;line-height:1.2}
+.led .end{flex-direction:row;gap:2vw;font-size:1.3vw}
+.led .end img{width:10%}.led .end b{font-size:2.8vw}
+.led .end strong,.led .end span{height:auto;padding:1vw 1.5vw;font-size:1.4vw}
+.led .end em{display:none}.led .end p{font-size:1.07vw;width:32%;margin:0}
+ .price span{margin-left:.045em;gap:.13em}.price small{margin-right:.28em}
+.square .copy{top:64%;height:25%}.square .product{font-size:4.8vw}
+.square .disc{width:44%;left:28%}.square .dates{bottom:2.6%;height:5.8%}
+.square:after{top:101%}.tv:after{top:104%}
+.led .price{font-size:5.05vw}.led .old{font-size:1.33vw}
+</style>
+<body class="square">
+<main><header><img src="logo-cream.png" alt="Pomarê">OFERTAS DA SEMANA</header>
+<div class="dates">Ofertas válidas de 11/12 a 17/12 · São Paulo</div>
+<article>
+<div class="disc"><img class="photo" src="picanha.png" alt="Picanha Bovina"><div class="badge">-18%</div></div>
+<div class="copy"><div class="product">Picanha Bovina</div><div class="old">De <s>R$ 79,90</s></div>
+<div class="price"><small><i>por</i>R$</small>64<span><b>,90</b><sup>/kg</sup></span></div></div></article>
+<article>
+<div class="disc"><img class="photo" src="cafe-500g.png" alt="Café Torrado e Moído"><div class="badge">-18%</div></div>
+<div class="copy"><div class="product">Café Torrado e Moído</div><div class="old">De <s>R$ 21,90</s></div>
+<div class="price"><small><i>por</i>R$</small>17<span><b>,90</b><sup>/500 g</sup></span></div></div></article>
+<article>
+<div class="disc"><img class="photo" src="guarana-2l.png" alt="Refrigerante Guaraná"><div class="badge">-20%</div></div>
+<div class="copy"><div class="product">Refrigerante Guaraná</div><div class="old">De <s>R$ 8,79</s></div>
+<div class="price"><small><i>por</i>R$</small>6<span><b>,99</b><sup>/2 L</sup></span></div></div></article>
+
+</main>
+<article class="end"><img src="logo-cream.png" alt="Pomarê"><em>Ofertas para</em><b>São Paulo</b><strong>de 11/12 a 17/12</strong><span>Compre agora</span><p>Ofertas válidas de 11/12 a 17/12/2026 ou enquanto durarem os estoques. Imagens meramente ilustrativas. Pomarê é uma marca fictícia.</p></article>
+<a id="exit" href="javascript:window.open(window.clickTag)"></a>
+<script>
+var clickTag = "https://bornato.com/#formatos";
+const steps = true;
+const panels = [...document.querySelectorAll('article')], base = document.querySelector('main');
+const clamp = n => Math.max(0,Math.min(1,n));
+function seek(t) {
+  const part = (t%10)/2.5, i = Math.floor(part), next = (i+1)%4;
+  const p = steps ? 0 : clamp(((part-i)*2.5-1.9)/.6);
+  const out = Math.min(1,p*2.4), enter = clamp((p-.32)/.68);
+  const ease = 1-Math.pow(1-enter,3);
+  base.style.opacity = i===3 ? ease : next===3 ? 1-out : 1;
+  panels.forEach((panel,k)=>{
+    const active = k===i || (p>0 && k===next);
+    panel.style.visibility=active?'visible':'hidden';
+    if (!active) return;
+    const entering=k!==i, a=entering?ease:1-out;
+    panel.style.opacity=a;
+    panel.style.transform='translateY('+((entering?7:-5)*(1-a))+'%)';
+    const photo=panel.querySelector('.photo');
+    if(photo){
+      photo.style.transform='scale('+(1-(1-a)*.18+Math.sin(Math.PI*enter)*.05)+')';
+      panel.querySelector('.badge').style.transform='rotate('+(-12+24*(1-a))+'deg) scale('+(entering?Math.min(1.08,enter*2):a)+')';
+    }
+  });
+}
+seek(0);
+if(!window.__CAPTURE__){
+  const start=performance.now();
+  function run(t){
+    const seconds=Math.max(0,(t-start)/1000);
+    seek(seconds);
+    requestAnimationFrame(run);
+  }
+  requestAnimationFrame(run);
+}
+</script></body></html>
