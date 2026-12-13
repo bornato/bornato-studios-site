@@ -173,8 +173,10 @@ section{max-width:var(--wrap);margin:0 auto;padding:4.5rem 1.5rem}
 /* about */
 .about{display:flex;justify-content:center}
 .letter{max-width:45rem;background:var(--white);padding:2.5rem 2.875rem;box-shadow:var(--shadow);
-  background-image:repeating-linear-gradient(transparent 0 2.3125rem,#E7E1D6 2.3125rem 2.375rem);background-position:0 1.125rem;line-height:2.375rem;font-size:1.3125rem}
+  --letter-line:2.375rem;line-height:var(--letter-line);font-size:1.3125rem}
 .letter p{margin:0 0 1.125rem}
+.letter p:not(.hand){background-image:repeating-linear-gradient(to bottom,
+  transparent 0 calc(var(--letter-line) - 1px),#E7E1D6 calc(var(--letter-line) - 1px) var(--letter-line))}
 .letter .hi{font-size:2.75rem;color:var(--red);line-height:1.1;margin-bottom:0.875rem}
 .letter .sign{font-size:2.25rem;margin:0.5rem 0 0;text-align:right}
 
@@ -326,7 +328,7 @@ section{max-width:var(--wrap);margin:0 auto;padding:4.5rem 1.5rem}
   .promise{font-size:1.1875rem;gap:0.875rem;margin-top:2.125rem}
 
   /* letter */
-  .letter{padding:1.875rem 1.375rem;font-size:1.125rem;line-height:2.125rem;background-image:repeating-linear-gradient(transparent 0 2.0625rem,#E7E1D6 2.0625rem 2.125rem);background-position:0 1rem}
+  .letter{--letter-line:2.125rem;padding:1.875rem 1.375rem;font-size:1.125rem}
   .letter .hi{font-size:2.25rem}
   .letter .sign{font-size:1.875rem}
 
@@ -500,6 +502,7 @@ iframe.layer{border:0;transform:scale(var(--s,1));transform-origin:0 0;backgroun
   display:flex;align-items:center;gap:.35rem;font:700 .9375rem/1.35 "Barlow",sans-serif;
   margin-top:.55rem;color:#215937;font-variant-numeric:tabular-nums
 }
+.card figcaption .weight:not([data-valid]),.proof-print .weight:not([data-valid]){color:var(--muted)}
 .weight bdi::after{content:" ·"}
 .card figcaption .weight span,.weight span{color:inherit;font:inherit;white-space:nowrap}
 .weight[data-valid="true"]::before{content:"";flex:none;width:.55em;height:.28em;border:solid currentColor;border-width:0 0 .15em .15em;transform:translateY(-.07em) rotate(-45deg)}

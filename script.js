@@ -49,32 +49,32 @@
 
   /* Measured exports. Decimal KB and MB, as in the campaign brief. */
   const sizes = {
-    "feed": [960645, 2000000],
-    "totem": [1234723, 2000000],
-    "tv": [1323857, 2000000],
-    "led": [777528, 2000000],
-    "display-belo-horizonte": [206922, 500000],
-    "display-brasilia": [214544, 500000],
-    "display-florianopolis": [205392, 500000],
-    "display-fortaleza": [208204, 500000],
-    "display-goiania": [220315, 500000],
-    "display-manaus": [200813, 500000],
-    "display-porto-alegre": [209910, 500000],
-    "display-rio-de-janeiro": [213827, 500000],
-    "display-salvador": [221199, 500000],
-    "display-sao-paulo": [205292, 500000],
-    "story": [1926265, 2000000],
-    "feed.gif": [4055907, 5000000],
-    "feed.zip": [351097, 600000],
-    "feed-steps.gif": [420278, 5000000],
-    "feed-steps": [263236, 2000000],
-    "feed-steps.zip": [351096, 600000],
-    "feed.jpg": [163857, 750000],
+    "feed": [960645],
+    "totem": [1234723],
+    "tv": [1323857],
+    "led": [777528],
+    "display-belo-horizonte": [141828, 150000],
+    "display-brasilia": [145092, 150000],
+    "display-florianopolis": [141069, 150000],
+    "display-fortaleza": [142008, 150000],
+    "display-goiania": [141306, 150000],
+    "display-manaus": [146841, 150000],
+    "display-porto-alegre": [141016, 150000],
+    "display-rio-de-janeiro": [143486, 150000],
+    "display-salvador": [147847, 150000],
+    "display-sao-paulo": [149779, 150000],
+    "story": [1926265],
+    "feed.gif": [4055907],
+    "feed.zip": [351097],
+    "feed-steps.gif": [420278],
+    "feed-steps": [263236],
+    "feed-steps.zip": [351096],
+    "feed.jpg": [163857],
     "display-sao-paulo.gif": [147173, 150000],
-    "display-sao-paulo.zip": [351099, 600000],
+    "display-sao-paulo.zip": [146545, 150000],
     "display-sao-paulo-steps.gif": [84184, 150000],
-    "display-sao-paulo-steps": [57977, 500000],
-    "display-sao-paulo-steps.zip": [351098, 600000],
+    "display-sao-paulo-steps": [57977, 150000],
+    "display-sao-paulo-steps.zip": [146544, 150000],
     "display-sao-paulo.jpg": [26043, 150000],
     "agencia": [5096120],
     "dooh": [8397161],
@@ -87,13 +87,15 @@
   };
   function showSize(label, key, format) {
     const [bytes, cap] = sizes[key];
-    label.dataset.valid = String(bytes <= cap);
+    if (cap) label.dataset.valid = String(bytes <= cap);
+    else delete label.dataset.valid;
     const amount = document.createElement("span");
-    amount.textContent = fileSize(bytes) + " / " + fileSize(cap);
+    amount.textContent = fileSize(bytes) + (cap ? " / " + fileSize(cap) : "");
     const labelFormat = document.createElement("bdi");
     labelFormat.textContent = format;
     label.replaceChildren(labelFormat, " ", amount);
-    label.title = bytes.toLocaleString("pt-BR") + " bytes de " + cap.toLocaleString("pt-BR") + " permitidos na demonstração";
+    label.title = bytes.toLocaleString("pt-BR") + " bytes" +
+      (cap ? " de " + cap.toLocaleString("pt-BR") + " bytes previstos para este exemplo" : "");
   }
   document.querySelectorAll("[data-export]").forEach(el => showSize(el, el.dataset.export, "MP4"));
 
@@ -104,10 +106,10 @@
     const modes = [...types.querySelectorAll("[data-mode]")];
     const pieces = [...types.querySelectorAll(".type-piece")];
     const info = {
-      mp4: ["MP4", "Vídeo de 10 segundos pra redes sociais, TV e telas de loja."],
-      html5: ["HTML5", "O banner roda no navegador. O peso inclui o ZIP completo, com código e imagens."],
-      gif: ["GIF", "No banner de 300×250, até a versão animada cabe em 150 KB."],
-      jpg: ["JPG", "Uma imagem fixa da primeira oferta, pra usar como alternativa ao banner animado."]
+      mp4: ["MP4", "Vídeo de 10 segundos para redes sociais, TV e telas de loja."],
+      html5: ["HTML5", "O banner roda no navegador. O peso indicado é o do ZIP completo, com código e imagens."],
+      gif: ["GIF", "O banner animado de 300×250 cabe no teto de 150 KB deste exemplo."],
+      jpg: ["JPG", "Imagem fixa da primeira oferta para uso como alternativa ao banner animado."]
     };
     let format = calm ? "jpg" : "mp4";
     let mode = "motion";
@@ -134,7 +136,7 @@
       showSize(piece.querySelector(".weight"), key, format === "html5" ? "ZIP" : info[format][0]);
       let layer = video;
       if (format === "mp4") {
-        const source = "assets/video/" + key + ".mp4?v=pomare2";
+        const source = "assets/video/" + key + ".mp4" + (name === "display" ? "?v=display150k" : "?v=pomare2");
         if (source !== video.dataset.src) {
           video.dataset.src = source;
           video.src = source;
@@ -154,7 +156,8 @@
           layer.style.height = piece.dataset.h + "px";
           if (location.protocol !== "file:") layer.setAttribute("sandbox", "allow-scripts");
           layer.tabIndex = -1;
-          layer.src = "assets/tipos/html5-" + name + (steps ? "/steps.html" : "/index.html") + "?v=pomare2";
+          const folder = name === "display" ? "html5-display-150k" : "html5-feed";
+          layer.src = "assets/tipos/" + folder + (steps ? "/steps.html" : "/index.html") + "?v=display150k";
         } else {
           layer = new Image();
           layer.alt = title;
@@ -281,7 +284,7 @@
     }
     if (!offers.paused) return;
     if (!offers.hasAttribute("src")) {
-      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=pomare2";
+      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=display150k";
     }
     const attempt = ++playbackAttempt;
     offers.play().then(() => {
@@ -306,7 +309,7 @@
   preview.addEventListener("load", () => { preview.style.visibility = ""; });
   preview.addEventListener("error", () => {
     preview.style.visibility = "";
-    preview.alt = "Veja a oferta na prancha das 10 praças.";
+    preview.alt = "Veja a oferta na folha de aprovação das 10 praças.";
   });
   offers.addEventListener("ended", () => {
     if (!motion.matches && !rotationPaused) {
@@ -362,19 +365,19 @@
     const request = watch.querySelector("[data-sample]");
     const films = {
       agencias: {
-        description: "A agência aprova o KV. A gente adapta pra 10 praças e 6 formatos, sem assinar as peças.",
-        action: "Pedir uma amostra pra agência",
-        message: "Quero combinar uma amostra com o KV da agência. Como funciona?"
+        description: "A partir do KV aprovado pela agência, desdobramos a campanha para 10 praças e 6 formatos.",
+        action: "Pedir amostra gratuita",
+        message: "Quero combinar uma amostra gratuita com o KV da agência sob acordo de confidencialidade. Como funciona?"
       },
       dooh: {
-        description: "O anunciante mandou uma peça. Veja a adaptação pra TV do caixa, totem e faixa de LED.",
-        action: "Conversar sobre meu circuito",
-        message: "Quero orçar uma campanha pra nossa rede de telas. Podemos conferir as especificações do circuito?"
+        description: "A partir da peça do anunciante, veja as adaptações para TV do caixa, totem e faixa de LED.",
+        action: "Pedir amostra gratuita",
+        message: "Quero combinar uma amostra gratuita para nossa rede de telas sob acordo de confidencialidade. Podemos conferir as especificações do circuito?"
       },
       varejo: {
-        description: "Da planilha da semana à loja, veja como a gente confere o preço de cada praça.",
-        action: "Orçar minha campanha de varejo",
-        message: "Quero orçar as ofertas da semana por loja. Podemos falar sobre o volume e o prazo?"
+        description: "Da planilha da semana à loja, veja como conferimos o preço de cada praça.",
+        action: "Pedir amostra gratuita",
+        message: "Quero combinar uma amostra gratuita das ofertas da semana por loja sob acordo de confidencialidade. Podemos falar sobre o escopo e o prazo?"
       }
     };
     let duration = Number(choices[0].dataset.seconds);
