@@ -49,36 +49,36 @@
 
   /* Measured exports. Decimal KB and MB, as in the campaign brief. */
   const sizes = {
-    "feed": [960645],
-    "totem": [1234723],
-    "tv": [1323857],
-    "led": [777528],
-    "display-belo-horizonte": [141828, 150000],
-    "display-brasilia": [145092, 150000],
-    "display-florianopolis": [141069, 150000],
-    "display-fortaleza": [142008, 150000],
-    "display-goiania": [141306, 150000],
-    "display-manaus": [146841, 150000],
-    "display-porto-alegre": [141016, 150000],
-    "display-rio-de-janeiro": [143486, 150000],
-    "display-salvador": [147847, 150000],
-    "display-sao-paulo": [149779, 150000],
-    "story": [1926265],
-    "feed.gif": [4055907],
+    "feed": [2102678],
+    "totem": [2591645],
+    "tv": [2750036],
+    "led": [1389322],
+    "display-belo-horizonte": [136002, 150000],
+    "display-brasilia": [147696, 150000],
+    "display-florianopolis": [143232, 150000],
+    "display-fortaleza": [145740, 150000],
+    "display-goiania": [140020, 150000],
+    "display-manaus": [141868, 150000],
+    "display-porto-alegre": [141303, 150000],
+    "display-rio-de-janeiro": [143667, 150000],
+    "display-salvador": [142961, 150000],
+    "display-sao-paulo": [139719, 150000],
+    "story": [2316093],
+    "feed.gif": [1489447],
     "feed.zip": [351097],
     "feed-steps.gif": [420278],
     "feed-steps": [263236],
     "feed-steps.zip": [351096],
-    "feed.jpg": [163857],
-    "display-sao-paulo.gif": [147173, 150000],
+    "feed.jpg": [218927],
+    "display-sao-paulo.gif": [38558, 150000],
     "display-sao-paulo.zip": [146545, 150000],
     "display-sao-paulo-steps.gif": [84184, 150000],
     "display-sao-paulo-steps": [57977, 150000],
     "display-sao-paulo-steps.zip": [146544, 150000],
-    "display-sao-paulo.jpg": [26043, 150000],
-    "agencia": [5096120],
-    "dooh": [8397161],
-    "a-conta": [15007505]
+    "display-sao-paulo.jpg": [31315, 150000],
+    "agencia": [5393016],
+    "dooh": [8610737],
+    "a-conta": [15101707]
   };
   const fileSize = bytes => {
     const mb = bytes >= 1000000;
@@ -136,7 +136,7 @@
       showSize(piece.querySelector(".weight"), key, format === "html5" ? "ZIP" : info[format][0]);
       let layer = video;
       if (format === "mp4") {
-        const source = "assets/video/" + key + ".mp4" + (name === "display" ? "?v=display150k" : "?v=pomare2");
+        const source = "assets/video/" + key + ".mp4" + (steps ? (name === "display" ? "?v=display150k" : "?v=pomare2") : "?v=review103");
         if (source !== video.dataset.src) {
           video.dataset.src = source;
           video.src = source;
@@ -161,8 +161,8 @@
         } else {
           layer = new Image();
           layer.alt = title;
-          const version = format === "gif" && !steps ? (name === "feed" ? 3 : 4) : 2;
-          layer.src = "assets/tipos/" + name + suffix + ext + "?v=pomare" + version;
+          const version = steps ? "pomare2" : "review103";
+          layer.src = "assets/tipos/" + name + suffix + ext + "?v=" + version;
         }
         layer.className = "layer";
         layer.dataset.layer = format;
@@ -245,7 +245,7 @@
   function updateCity() {
     const [city, product, price] = Array.from(selectedRow.children, cell => cell.textContent);
     const key = "display-" + selectedRow.dataset.city;
-    const poster = "assets/video/" + key + ".jpg?v=pomare2";
+    const poster = "assets/video/" + key + ".jpg?v=review103";
     playbackAttempt++;
     offers.pause();
     offers.removeAttribute("src");
@@ -284,7 +284,7 @@
     }
     if (!offers.paused) return;
     if (!offers.hasAttribute("src")) {
-      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=display150k";
+      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=review103";
     }
     const attempt = ++playbackAttempt;
     offers.play().then(() => {
@@ -392,7 +392,7 @@
       const {audience, film, seconds} = choice.dataset;
       const {description, action, message} = films[audience];
       box.dataset.film = film;
-      const source = "assets/video/" + film + ".mp4";
+      const source = "assets/video/" + film + ".mp4?v=review103";
       if (source !== v.getAttribute("src")) {
         v.pause();
         box.classList.remove("playing", "started");
@@ -400,7 +400,7 @@
         play.hidden = false;
         bar.hidden = false;
         duration = Number(seconds);
-        v.dataset.poster = "assets/img/" + film + "-poster.jpg";
+        v.dataset.poster = "assets/img/" + film + "-poster.jpg?v=review103";
         v.poster = v.dataset.poster;
         v.src = source;
         v.load();
