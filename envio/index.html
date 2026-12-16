@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MUqz8zZbTsvPVuLCFVNvlzN6+SPrPap8B9rhCF8tCxk='; img-src blob: data:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Envio de ofertas · Bornato Studios</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4efe6; --surface: #fffdf8; --ink: #141414; --muted: #57524a; --line: #ddd5c8; --soft: #ebe4d8;
+  --yellow: #ffd400; --red: #b3261e; --ok: #2e6b3f;
+  --display: "Anton", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+.wrap { width: min(100% - 2.5rem, 56rem); margin-inline: auto; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+.masthead { border-bottom: 1px solid var(--ink); }
+.masthead .wrap { padding: 2.25rem 0 1.5rem; }
+.eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin: .5rem 0 .75rem; }
+h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.02; letter-spacing: .005em; }
+.brand { font-weight: 700; font-size: .95rem; padding: 0 .2em; background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); }
+.lead { color: var(--muted); max-width: 40rem; }
+main { padding: 1rem 0 4rem; }
+.step { display: grid; grid-template-columns: 3.25rem 1fr; gap: 0 1rem; padding: 2.25rem 0; border-bottom: 1px solid var(--line); }
+.step:last-of-type { border-bottom: 0; }
+.step-num { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: .3rem; }
+h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: .35rem; }
+h3 { font-size: 1rem; font-weight: 700; }
+.hint { color: var(--muted); font-size: .92rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.25rem; }
+button, .button { font: inherit; font-size: .92rem; font-weight: 650; line-height: 1.2; border-radius: 999px; padding: .65rem 1.2rem; cursor: pointer; text-decoration: none;
+  display: inline-block; color: var(--paper); background: var(--ink); border: 1px solid var(--ink); white-space: nowrap; }
+.secondary { background: transparent; color: var(--ink); }
+.secondary:hover:not(:disabled) { background: var(--soft); }
+.link { background: none; border: 0; padding: .2rem 0; border-radius: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: .2em; text-underline-offset: .2em; }
+button:disabled { background: transparent; color: #8d867b; border-color: var(--line); cursor: default; }
+:focus-visible, .visually-hidden:focus-visible + .button { outline: 2px solid var(--ink); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.uploads { display: grid; gap: .75rem; margin-top: 1.25rem; }
+.upload { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: .375rem; padding: 1.25rem 1.5rem; transition: border-color .15s, background .15s; }
+.upload > div { flex: 1 1 18rem; min-width: 0; }
+.upload.dragging { border-color: var(--ink); background: #fff8d9; }
+.upload .button { flex: none; }
+.file-name { margin-top: .6rem; font-size: .9rem; font-weight: 600; }
+.file-name::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ok); margin-right: .5rem; vertical-align: .08em; }
+#photo-notes { list-style: none; padding: 0; margin: .75rem 0 0; font-size: .875rem; color: var(--muted); border-top: 1px solid var(--soft); }
+#photo-notes li { padding: .4rem 0; border-bottom: 1px solid var(--soft); }
+.upload .link { margin-top: .5rem; font-size: .875rem; }
+#photo-notes:empty, #photo-notes:empty + p, #spreadsheet-name:empty { display: none; }
+.status { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.25rem; padding: .85rem 0; border-block: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
+.status strong { color: var(--ink); font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-right: .3rem; }
+.panel { margin-top: 1.75rem; }
+.panel h3 { margin-bottom: .6rem; }
+#errors-panel h3 { color: var(--red); }
+.table-scroll { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: .375rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+td, th { text-align: left; vertical-align: top; padding: .6rem .85rem; border-bottom: 1px solid var(--soft); overflow-wrap: anywhere; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--line); }
+textarea { width: 100%; min-height: 8rem; margin-top: 1rem; font: inherit; font-size: .92rem; padding: .75rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface); }
+#feedback { min-height: 1.5em; margin-top: 1rem; font-size: .92rem; color: var(--muted); }
+#spreadsheet-name, #photo-notes { overflow-wrap: anywhere; }
+noscript { display: block; margin-top: 1rem; color: var(--red); }
+footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+@media (max-width: 40rem) {
+  .step { grid-template-columns: 1fr; }
+  .step-num { padding: 0 0 .35rem; }
+  .upload { padding: 1.1rem 1.15rem; }
+}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <p class="eyebrow">Bornato Studios</p>
+  <div class="title-row"><h1>Envio de ofertas</h1><span class="brand">Pomarê</span></div>
+  <p class="lead">Confira a planilha e as fotos neste navegador. Ao terminar, envie os arquivos e o manifesto JSON juntos ao estúdio.</p>
+</div></header>
+<main class="wrap">
+<section class="step" aria-labelledby="step-model">
+  <p class="step-num">01</p>
+  <div>
+    <h2 id="step-model">Modelo de planilha</h2>
+    <p class="hint">Baixe o modelo, preencha uma linha por cidade e mantenha os títulos das colunas.</p>
+    <div class="actions"><a class="button" href="modelo-ofertas.xlsx" download>Baixar planilha modelo (.xlsx)</a><button type="button" class="secondary" id="model-csv">Baixar modelo (.csv)</button></div>
+  </div>
+</section>
+<section class="step" aria-labelledby="step-files">
+  <p class="step-num">02</p>
+  <div>
+    <h2 id="step-files">Planilha e fotos</h2>
+    <p class="hint">Arraste os arquivos para cada linha ou use os botões. Nada sai do seu computador.</p>
+    <div class="uploads">
+      <div class="upload" id="sheet-drop">
+        <div><h3>Planilha de ofertas</h3><p class="hint">XLSX ou CSV, até 25 MB.</p><p id="spreadsheet-name" class="file-name"></p></div>
+        <input id="spreadsheet" class="visually-hidden" type="file" accept=".xlsx,.csv">
+        <label for="spreadsheet" class="button secondary">Escolher planilha</label>
+      </div>
+      <div class="upload" id="photo-drop">
+        <div><h3>Fotos dos produtos novos</h3><p class="hint">PNG, JPG ou JPEG, até 25 MB por foto. O nome do arquivo é ajustado automaticamente.</p>
+          <ul id="photo-notes"></ul><p><button type="button" class="link" id="clear-photos">Limpar fotos</button></p></div>
+        <input id="photos" class="visually-hidden" type="file" accept=".png,.jpg,.jpeg" multiple>
+        <label for="photos" class="button secondary">Escolher fotos</label>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="step" aria-labelledby="step-result">
+  <p class="step-num">03</p>
+  <div>
+    <h2 id="step-result">Resultado e envio</h2>
+    <p class="hint">A validação atualiza a cada arquivo. Quando não houver erros, exporte o pacote e envie ao estúdio.</p>
+    <div aria-label="Resultado da validação" class="status" aria-live="polite" role="group">
+      <span><strong id="city-count">0</strong>cidades válidas</span>
+      <span><strong id="error-count">0</strong>erros encontrados</span>
+      <span><strong id="photo-count">0</strong>fotos validadas</span>
+    </div>
+    <section class="panel" id="errors-panel" hidden><h3>Correções na planilha</h3><div class="table-scroll" tabindex="0">
+      <table><thead><tr><th>Linha</th><th>Coluna</th><th>Valor</th><th>Como corrigir</th></tr></thead><tbody id="errors"></tbody></table>
+    </div></section>
+    <section class="panel" id="offers-panel" hidden><h3>Prévia das ofertas válidas</h3><div class="table-scroll" tabindex="0">
+      <table><thead><tr><th>Cidade</th><th>Validade</th><th>Produto</th><th>Por</th><th>De</th><th>Desconto</th></tr></thead><tbody id="offers"></tbody></table>
+    </div></section>
+    <div class="actions">
+      <button type="button" id="export" disabled>Exportar pacote de envio (.json)</button>
+      <button type="button" id="copy" class="secondary" disabled>Copiar resumo para WhatsApp</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <textarea id="manual" aria-label="Resumo para WhatsApp" readonly hidden></textarea>
+    <noscript>Ative o JavaScript para validar os arquivos neste navegador.</noscript>
+  </div>
+</section>
+</main>
+<footer class="wrap">Bornato Studios</footer>
+<script>const api = (function intakeTools(
+  columns                , catalog                , version        , imageExt        ,
+  maxCents        , fileLimit        , maxRows        , maxColumns        ,
+  fileName        , slug                 ,
+) {
+  function parseBrPrice(raw         )                             {
+    let cents        ;
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      cents = Math.round(raw * 100);
+      if (Math.abs(raw * 100 - cents) > 1e-6) return { error: 'Use até duas casas decimais, como 18,90.' };
+    } else if (typeof raw === 'string') {
+      const match = raw.trim().match(/^(?:R\$\s*)?(?:(0|[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d*),(\d{1,2})|([1-9]\d*))$/i);
+      if (!match) return { error: 'Digite o preço com vírgula antes dos centavos, como R$ 18,90.' };
+      cents = match[3] ? Number(match[3]) * 100 : Number(match[1].replace(/\./g, '')) * 100 + Number(match[2].padEnd(2, '0'));
+    } else return { error: 'Digite um preço, como 18,90.' };
+    return Number.isSafeInteger(cents) && cents >= 1 && cents <= maxCents
+      ? cents : { error: 'Digite um preço entre R$ 0,01 e R$ 999.999,99.' };
+  }
+
+  function parseBrDate(raw         , date1904 = false, xlsx = false)                             {
+    const error = { error: 'Digite uma data válida, como 27/11/2026, sem horário.' };
+    if (typeof raw === 'number') {
+      if (!Number.isInteger(raw) || raw < (date1904 ? 0 : 1) || raw > 2_958_465 || (!date1904 && raw === 60)) return error;
+      const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, raw < 60 ? 31 : 30);
+      const date = new Date(epoch + raw * 86_400_000);
+      return date.getUTCFullYear() <= 9999 ? date.toISOString().slice(0, 10) : error;
+    }
+    const isoCell = raw && typeof raw === 'object' && '__isoDate' in raw ? String((raw                          ).__isoDate) : null;
+    if (isoCell === null) {
+      if (typeof raw !== 'string') return error;
+      if (xlsx) return { error: 'Digite a data como data do Excel, não como texto (ex.: 27/11/2026).' };
+    }
+    const text = (isoCell ?? String(raw)).trim();
+    const br = isoCell === null ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text) : null;
+    const iso = br ? [br[3], br[2], br[1]].join('-') : text;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso.startsWith('0000')) return error;
+    const day = new Date(iso + 'T00:00:00Z');
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === iso ? iso : error;
+  }
+
+  function parseCsvRows(input        )             {
+    const text = input.replace(/^\uFEFF/, '');
+    if (!text) return [];
+    let quoted = false, commas = 0, semicolons = 0;
+    for (const char of text) {
+      if (char === '"') quoted = !quoted;
+      else if (!quoted && /[\r\n]/.test(char)) break;
+      else if (!quoted && char === ',') commas++;
+      else if (!quoted && char === ';') semicolons++;
+    }
+    const divider = semicolons && semicolons >= commas ? ';' : ',';
+    const rows             = [];
+    let row           = [], value = '', closed = false;
+    const malformed = () => new Error('O CSV tem aspas inválidas. Salve o arquivo como CSV UTF-8 e tente de novo.');
+    const field = () => {
+      if (row.length >= maxColumns) throw new Error('A planilha tem colunas demais.');
+      if (value.length > 32_767) throw new Error('Uma célula do CSV ultrapassa 32.767 caracteres. Confira o valor na planilha.');
+      row.push(value);
+      value = '';
+      closed = false;
+    };
+    const line = () => {
+      if (rows.length >= maxRows) throw new Error('A planilha tem linhas demais.');
+      field();
+      rows.push(row);
+      row = [];
+    };
+    quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (value.length > 32_767) throw new Error('Uma célula do CSV ultrapassa 32.767 caracteres. Confira o valor na planilha.');
+      if (quoted) {
+        if (char !== '"') value += char;
+        else if (text[i + 1] === '"') { value += '"'; i++; }
+        else { quoted = false; closed = true; }
+      } else if (char === divider) field();
+      else if (char === '\r' || char === '\n') {
+        line();
+        if (char === '\r' && text[i + 1] === '\n') i++;
+      } else if (closed) throw malformed();
+      else if (char === '"' && !value) quoted = true;
+      else if (char === '"') throw malformed();
+      else value += char;
+    }
+    if (quoted) throw malformed();
+    if (row.length || value || closed) line();
+    return rows;
+  }
+
+  function normalizePhotoName(name        )         {
+    const extMatch = imageExt.exec(name);
+    if (!extMatch || /[\\/]/.test(name) || name.includes('..')) return '';
+    const ext = extMatch[0].toLowerCase();
+    const rawStem = name.slice(0, -ext.length);
+    let stem = '';
+    try { stem = slug(rawStem); } catch { return ''; }
+    const maxStem = 128 - ext.length;
+    if (stem.length > maxStem) stem = stem.slice(0, maxStem).replace(/-+$/, '');
+    const normalized = stem + ext;
+    return stem && fileName.test(normalized) ? normalized : '';
+  }
+
+  function validateIntakeRows(headers                    , rows                                 , {
+    photoNames = [], date1904 = false, source = 'csv',
+  }                                                                                  = {})             {
+    const errors                = [];
+    const ads       = [];
+    const missingPhotos = new Set        ();
+    const catalogAdditions = new Set        ();
+    const seen = new Map                ();
+    const photos = new Map                ();
+    for (const name of photoNames) {
+      const normalized = normalizePhotoName(name);
+      if (normalized) photos.set(normalized.replace(imageExt, ''), normalized);
+    }
+    const isFormula = (v         ) => Boolean(v && typeof v === 'object' && '__formula' in v);
+    const FORMULA_MSG = 'Esta célula é uma fórmula. No Excel, copie e use Colar especial > Valores.';
+    const text = (v         ) => typeof v === 'string' ? v.trim() : '';
+    const error = (row        , column        , value         , message        ) =>
+      errors.push({ row, column, value: String(value ?? ''), message });
+    if (headers.some((h) => typeof h === 'string' && h.includes('\uFFFD'))) {
+      error(1, 'Planilha', '', 'O arquivo parece não estar em UTF-8. Salve como CSV UTF-8 e tente de novo.');
+      return { ok: false, errors, ads, missingPhotos: [], catalogAdditions: [] };
+    }
+    columns.forEach(({ label }, i) => {
+      if (text(headers[i]) !== label) error(1, label, headers[i], 'Use os títulos e a ordem das colunas do modelo.');
+    });
+    if (errors.length) return { ok: false, errors, ads, missingPhotos: [], catalogAdditions: [] };
+
+    rows.forEach((cells, i) => {
+      const row = i + 2;
+      if (cells.every((v) => v == null || v === '' || (typeof v === 'string' && !v.trim()))) return;
+      const before = errors.length;
+      const fields = new Map(columns.map((c, j) => [c.key, { label: c.label, value: cells[j] }]));
+      const get = (key        ) => fields.get(key) .value;
+      const fail = (key        , message        ) => error(row, fields.get(key) .label, get(key), message);
+      function required(key        )         {
+        const raw = get(key);
+        if (isFormula(raw)) { fail(key, FORMULA_MSG); return ''; }
+        const value = text(raw);
+        if (!value) fail(key, 'Preencha este campo com texto.');
+        return value;
+      }
+      const city = required('city'), legal = required('legal');
+      if (city) {
+        let key = '';
+        try { key = slug(city); } catch { fail('city', 'Digite um nome de cidade, como São Paulo.'); }
+        if (key) {
+          if (seen.has(key)) fail('city', 'Esta cidade já aparece na linha ' + seen.get(key) + '. Use uma linha por cidade.');
+          else seen.set(key, row);
+        }
+      }
+      const fromRaw = get('valid_from'), toRaw = get('valid_to');
+      const from = isFormula(fromRaw) ? { error: FORMULA_MSG } : parseBrDate(fromRaw, date1904, source === 'xlsx');
+      const to = isFormula(toRaw) ? { error: FORMULA_MSG } : parseBrDate(toRaw, date1904, source === 'xlsx');
+      if (typeof from !== 'string') fail('valid_from', from.error);
+      if (typeof to !== 'string') fail('valid_to', to.error);
+      if (typeof from === 'string' && typeof to === 'string' && from > to) fail('valid_to', 'A data final deve ser igual ou posterior à inicial.');
+      const offers          = [];
+      const picked = new Set        ();
+      for (const { key } of columns.filter((col) => col.kind === 'product')) {
+        const index = key.slice('product'.length);
+        const label = required(key);
+        const known = catalog.find((entry) => entry.label === label);
+        let photo = known?.photo ?? '';
+        if (label) {
+          if (picked.has(label)) fail(key, 'Este produto já aparece na linha. Escolha outro produto.');
+          picked.add(label);
+          if (!known) {
+            let stem = '';
+            try { stem = slug(label); } catch { /* report below */ }
+            if (!stem) fail(key, 'Use um nome de produto válido.');
+            else {
+              photo = photos.get(stem) ?? '';
+              if (!photo) {
+                missingPhotos.add(label);
+                fail(key, 'Produto fora do catálogo. Anexe a foto deste produto (PNG, JPG ou JPEG).');
+              } else catalogAdditions.add(label);
+            }
+          }
+        }
+        const priceRaw = get('price' + index), oldRaw = get('old' + index);
+        const price = isFormula(priceRaw) ? { error: FORMULA_MSG } : parseBrPrice(priceRaw);
+        const old = isFormula(oldRaw) ? { error: FORMULA_MSG } : parseBrPrice(oldRaw);
+        if (typeof price !== 'number') fail('price' + index, price.error);
+        if (typeof old !== 'number') fail('old' + index, old.error);
+        if (typeof price === 'number' && typeof old === 'number') {
+          if (price >= old) fail('old' + index, 'O preço “de” precisa ser maior que o preço “por”.');
+          else offers.push({ product: label, price, old, discount: Math.floor((old - price) * 100 / old), photo });
+        }
+      }
+      if (errors.length === before && typeof from === 'string' && typeof to === 'string') ads.push({ city, from, to, legal, offers });
+    });
+    if (!ads.length && !errors.length) error(0, 'Planilha', '', 'Preencha pelo menos uma linha de ofertas.');
+    return { ok: errors.length === 0, errors, ads, missingPhotos: [...missingPhotos], catalogAdditions: [...catalogAdditions] };
+  }
+
+  function validatePhotoMeta({ name, size, width, height }           ) {
+    const errors           = [], warnings           = [];
+    const normalizedName = normalizePhotoName(name);
+    if (!imageExt.test(name)) errors.push('Use uma foto PNG, JPG ou JPEG.');
+    else if (!normalizedName) errors.push('Nome de arquivo inválido. Renomeie a foto usando o nome do produto.');
+    if (!Number.isSafeInteger(size) || size < 1 || size > fileLimit) errors.push('Use uma foto com até 25 MB e confira se o arquivo não está vazio.');
+    for (const [label, pixels] of [['Largura', width], ['Altura', height]]         ) {
+      if (pixels !== undefined && (pixels < 400 || pixels > 4000)) warnings.push(label + ' de ' + pixels + ' px. Recomendamos de 400 a 4.000 px.');
+    }
+    return { ok: errors.length === 0, errors, warnings, normalizedName };
+  }
+
+  function intakeManifest(brand        , spreadsheet             , photos         , validation            , generatedAt = new Date().toISOString()) {
+    return {
+      schemaVersion: 1, templateVersion: version, generatedAt, brand, spreadsheet, photos,
+      validation: {
+        ok: validation.ok && photos.every((photo) => photo.status !== 'invalid'),
+        cities: validation.ads.map(({ city }) => city),
+        errors: validation.errors,
+        catalogAdditions: validation.catalogAdditions,
+      },
+      intakeChecklist: {
+        spreadsheetValid: validation.ok,
+        requiredPhotosAttached: validation.ok && validation.missingPhotos.length === 0,
+        photosValid: photos.every((photo) => photo.status !== 'invalid'),
+        hashesAvailable: Boolean(spreadsheet.sha256 && photos.every((photo) => photo.sha256)),
+      },
+    };
+  }
+
+  function intakeWhatsappSummary({ brand, spreadsheet, photos, validation }                                   )         {
+    return [
+      'Oi, Charles! Seguem os dados do envio de ' + brand + '.',
+      'Planilha: ' + spreadsheet.name,
+      'Cidades válidas: ' + (validation.cities.join(', ') || 'nenhuma'),
+      'Erros na planilha: ' + validation.errors.length,
+      'Fotos validadas: ' + photos.filter((photo) => photo.status !== 'invalid').length + '/' + photos.length,
+      validation.ok ? 'Vou enviar a planilha, as fotos e o manifesto JSON juntos.' : 'Ainda há pendências na validação.',
+    ].join('\n');
+  }
+
+  return { normalizePhotoName, parseBrPrice, parseBrDate, parseCsvRows, validateIntakeRows, validatePhotoMeta, intakeManifest, intakeWhatsappSummary };
+})(...[[{"key":"city","label":"Cidade","width":22,"kind":"city"},{"key":"valid_from","label":"Válido de","width":12,"kind":"date"},{"key":"valid_to","label":"Válido até","width":12,"kind":"date"},{"key":"product1","label":"Produto 1","width":30,"kind":"product"},{"key":"price1","label":"Preço 1 (por)","width":13,"kind":"price"},{"key":"old1","label":"Preço 1 (de)","width":13,"kind":"price"},{"key":"product2","label":"Produto 2","width":30,"kind":"product"},{"key":"price2","label":"Preço 2 (por)","width":13,"kind":"price"},{"key":"old2","label":"Preço 2 (de)","width":13,"kind":"price"},{"key":"product3","label":"Produto 3","width":30,"kind":"product"},{"key":"price3","label":"Preço 3 (por)","width":13,"kind":"price"},{"key":"old3","label":"Preço 3 (de)","width":13,"kind":"price"},{"key":"product4","label":"Produto 4","width":30,"kind":"product"},{"key":"price4","label":"Preço 4 (por)","width":13,"kind":"price"},{"key":"old4","label":"Preço 4 (de)","width":13,"kind":"price"},{"key":"legal","label":"Texto legal","width":70,"kind":"text"}],[{"label":"Picanha Bovina (kg)","product":"Picanha Bovina","unit":"kg","photo":"picanha.png"},{"label":"Café Torrado e Moído (500 g)","product":"Café Torrado e Moído","unit":"500 g","photo":"cafe-500g.png"},{"label":"Refrigerante Guaraná (2 L)","product":"Refrigerante Guaraná","unit":"2 L","photo":"guarana-2l.png"},{"label":"Tomate Italiano (kg)","product":"Tomate Italiano","unit":"kg","photo":"tomate.png"},{"label":"Filé de Peito de Frango (kg)","product":"Filé de Peito de Frango","unit":"kg","photo":"frango.png"},{"label":"Banana Prata (kg)","product":"Banana Prata","unit":"kg","photo":"banana.png"},{"label":"Suco de Uva Integral (1 L)","product":"Suco de Uva Integral","unit":"1 L","photo":"suco-uva-1l.png"},{"label":"Arroz Tipo 1 (5 kg)","product":"Arroz Tipo 1","unit":"5 kg","photo":"arroz-5kg.png"},{"label":"Feijão Carioca (1 kg)","product":"Feijão Carioca","unit":"1 kg","photo":"feijao-1kg.png"},{"label":"Óleo de Soja (900 ml)","product":"Óleo de Soja","unit":"900 ml","photo":"oleo-900ml.png"},{"label":"Sabão em Pó (1,6 kg)","product":"Sabão em Pó","unit":"1,6 kg","photo":"sabao-po-1-6kg.png"},{"label":"Detergente Líquido (500 ml)","product":"Detergente Líquido","unit":"500 ml","photo":"detergente-500ml.png"}],"pomare-ofertas-1"], /\.(png|jpe?g)$/i, 99999999, 25000000, 10000, 128, /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/, (function citySlug(city        )         {
+  const s = String(city).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!s) throw new Error(`city "${city}" has no usable characters for a slug`);
+  return s;
+}));
+(function startIntake(
+  brand        , filename        , labels          , sheetName        , helpSheetName        , expectedVersion        ,
+  api                                , readWorkbook                           ,
+  fileLimit        , maxRows        , maxColumns        , imageExt        ,
+) {
+  const byId = (id        ) => document.getElementById(id) ;
+  const feedback = byId('feedback');
+  const exportButton = byId('export')                     ;
+  const copyButton = byId('copy')                     ;
+  const manual = byId('manual')                       ;
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  let spreadsheet                         ;
+  let sheet                                                                                                  ;
+  let sheetError = '';
+  let photos          = [];
+  let validation                        ;
+  let busy = false;
+  const photoNotes           = [];
+
+  function tableRow(body             , cells           ) {
+    const tr = document.createElement('tr');
+    for (const value of cells) {
+      const cell = document.createElement('td');
+      cell.textContent = String(value);
+      tr.append(cell);
+    }
+    body.append(tr);
+  }
+  function refresh() {
+    validation = sheet ? api.validateIntakeRows(sheet.headers, sheet.rows, {
+      date1904: sheet.date1904, source: sheet.source, photoNames: photos.filter(({ status }) => status !== 'invalid').map(({ name }) => name),
+    }) : sheetError && spreadsheet ? {
+      ok: false, ads: [], missingPhotos: [], catalogAdditions: [], errors: [{ row: 0, column: 'Planilha', value: spreadsheet.name, message: sheetError }],
+    } : undefined;
+    const errors = byId('errors'), offers = byId('offers');
+    errors.replaceChildren();
+    offers.replaceChildren();
+    for (const error of validation?.errors ?? []) tableRow(errors, [error.row || 'Geral',error.column, error.value, error.message]);
+    for (const ad of validation?.ads ?? []) for (const offer of ad.offers) {
+      tableRow(offers, [ad.city, ad.from.split('-').reverse().join('/') + ' a ' + ad.to.split('-').reverse().join('/'),
+        offer.product, brl.format(offer.price / 100), brl.format(offer.old / 100), offer.discount + '%']);
+    }
+    byId('errors-panel').hidden = !errors.childElementCount;
+    byId('offers-panel').hidden = !offers.childElementCount;
+    byId('city-count').textContent = String(validation?.ads.length ?? 0);
+    byId('error-count').textContent = String((validation?.errors.length ?? 0) + photos.filter(({ status }) => status === 'invalid').length);
+    byId('photo-count').textContent = String(photos.filter(({ status }) => status !== 'invalid').length);
+    byId('spreadsheet-name').textContent = spreadsheet?.name ?? '';
+    byId('photo-notes').replaceChildren(...photoNotes.map((note) => {
+      const li = document.createElement('li');
+      li.textContent = note;
+      return li;
+    }));
+    manual.hidden = true;
+    manual.value = '';
+    copyButton.disabled = exportButton.disabled = busy || !spreadsheet || !validation;
+  }
+
+  async function sha256(file      ) {
+    try {
+      if (!globalThis.crypto?.subtle) return null;
+      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    } catch { return null; }
+  }
+  async function loadSheet([file]        ) {
+    if (!file) return;
+    sheet = undefined;
+    sheetError = '';
+    spreadsheet = { name: file.name, bytes: file.size, sha256: null };
+    if (file.size > fileLimit) { sheetError = 'Use uma planilha de até 25 MB.'; return; }
+    try {
+      if (/\.xlsx$/i.test(file.name)) sheet = await readWorkbook(file, sheetName, helpSheetName, expectedVersion, maxRows, maxColumns);
+      else if (/\.csv$/i.test(file.name)) {
+        const [headers = [], ...rows] = api.parseCsvRows(await file.text());
+        sheet = { headers, rows, date1904: false, source: 'csv' };
+      } else throw new Error('Escolha uma planilha XLSX ou CSV.');
+    } catch (error) {
+      sheetError = error instanceof Error && !(error instanceof TypeError || error instanceof RangeError)
+        ? error.message : 'Não foi possível ler a planilha. Salve novamente como XLSX ou CSV UTF-8.';
+    }
+    spreadsheet.sha256 = await sha256(file);
+  }
+
+  async function photoDimensions(file      )                                             {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error();
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function loadPhotos(files        ) {
+    const existingByStem = new Map                ();
+    photos.forEach((photo, idx) => {
+      if (photo.status !== 'invalid') existingByStem.set(photo.name.replace(imageExt, ''), idx);
+    });
+    for (const file of files) {
+      const meta = api.validatePhotoMeta(file);
+      const normalized = meta.normalizedName;
+      const stem = normalized ? normalized.replace(imageExt, '') : '';
+      const photo        = { name: normalized || file.name, originalName: file.name, bytes: file.size, width: null, height: null, sha256: null, status: 'invalid' };
+      let note = '';
+      if (!meta.ok) note = file.name + ' · ' + meta.errors.join(' ');
+      else {
+        try {
+          const dimensions = await photoDimensions(file);
+          const { warnings } = api.validatePhotoMeta({ name: file.name, size: file.size, ...dimensions });
+          Object.assign(photo, dimensions);
+          photo.sha256 = await sha256(file);
+          photo.status = warnings.length ? 'warning' : 'valid';
+          note = file.name + (normalized !== file.name ? ' → ' + normalized : '') + ' · ' + (warnings.join(' ') || 'Validada.');
+        } catch { note = file.name + ' · Não foi possível abrir a imagem. Exporte novamente como PNG ou JPEG.'; }
+      }
+      const prevIdx = stem && photo.status !== 'invalid' ? existingByStem.get(stem) : undefined;
+      if (prevIdx !== undefined) {
+        photos[prevIdx] = photo;
+        photoNotes[prevIdx] = note;
+      } else {
+        const nextIdx = photos.push(photo) - 1;
+        photoNotes.push(note);
+        if (stem && photo.status !== 'invalid') existingByStem.set(stem, nextIdx);
+      }
+    }
+  }
+
+  function picker(id        , zone        , load                                  ) {
+    const input = byId(id)                    ;
+    const drop = byId(zone);
+    const accept = async (files        ) => {
+      if (busy || !files.length) return;
+      if (!input.multiple && files.length !== 1) { feedback.textContent = 'Escolha uma planilha por vez.'; return; }
+      busy = true;
+      exportButton.disabled = copyButton.disabled = true;
+      feedback.textContent = 'Lendo arquivos…';
+      try {
+        await load(files);
+        feedback.textContent = spreadsheet && (spreadsheet.sha256 === null || photos.some((file) => file.status !== 'invalid' && !file.sha256))
+          ? 'Validação atualizada. O SHA-256 não está disponível para todos os arquivos neste navegador.' : 'Validação atualizada.';
+      } catch { feedback.textContent = 'Não foi possível concluir a leitura dos arquivos. Tente novamente.'; }
+      finally { busy = false; refresh(); }
+    };
+    input.addEventListener('change', () => {
+      void accept(Array.from(input.files ?? []));
+      input.value = '';
+    });
+    drop.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      drop.classList.add('dragging');
+    });
+    drop.addEventListener('dragleave', (event) => {
+      if (!drop.contains(event.relatedTarget               )) drop.classList.remove('dragging');
+    });
+    drop.addEventListener('drop', (event) => {
+      event.preventDefault();
+      drop.classList.remove('dragging');
+      void accept(Array.from(event.dataTransfer?.files ?? []));
+    });
+  }
+  function download(name        , content        , type        ) {
+    const href = URL.createObjectURL(new Blob([content], { type }));
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.download = name;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+  picker('spreadsheet', 'sheet-drop', loadSheet);
+  picker('photos', 'photo-drop', loadPhotos);
+  byId('model-csv').addEventListener('click', () => download('modelo-ofertas.csv', '\uFEFF' + labels.join(';') + '\r\n', 'text/csv;charset=utf-8'));
+  byId('clear-photos').addEventListener('click', () => {
+    if (busy) return;
+    photos = [];
+    photoNotes.length = 0;
+    refresh();
+    feedback.textContent = 'Fotos removidas.';
+  });
+  exportButton.addEventListener('click', () => {
+    if (!spreadsheet || !validation || busy) return;
+    download(filename, JSON.stringify(api.intakeManifest(brand, spreadsheet, photos, validation), null, 2), 'application/json');
+    feedback.textContent = 'Manifesto gerado. Envie o JSON junto com a planilha e as fotos.';
+  });
+  copyButton.addEventListener('click', async () => {
+    if (!spreadsheet || !validation || busy) return;
+    const summary = api.intakeWhatsappSummary(api.intakeManifest(brand, spreadsheet, photos, validation));
+    try {
+      await navigator.clipboard.writeText(summary);
+      feedback.textContent = 'Resumo copiado.';
+    } catch {
+      manual.value = summary;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { /* leave selected for manual copy */ }
+      if (copied) manual.hidden = true;
+      feedback.textContent = copied ? 'Resumo copiado.' : 'Resumo selecionado. Use Ctrl+C ou o comando Copiar do navegador.';
+    }
+  });
+})(...["Pomarê","envio-pomare.json",["Cidade","Válido de","Válido até","Produto 1","Preço 1 (por)","Preço 1 (de)","Produto 2","Preço 2 (por)","Preço 2 (de)","Produto 3","Preço 3 (por)","Preço 3 (de)","Produto 4","Preço 4 (por)","Preço 4 (de)","Texto legal"],"Ofertas","Instruções","pomare-ofertas-1"], api, (async function readIntakeWorkbook(
+  file      , sheetName        , helpSheetName        , expectedVersion        , maxRows        , maxColumns        ,
+) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const zip = new DataView(bytes.buffer);
+  const u16 = (i        ) => zip.getUint16(i, true);
+  const u32 = (i        ) => zip.getUint32(i, true);
+  const invalid = () => new Error('Não foi possível ler o XLSX. Abra e salve novamente no Excel ou exporte a aba Ofertas como CSV UTF-8.');
+  const tooLarge = () => new Error('O XLSX tem conteúdo demais. Reduza a planilha ou exporte a aba Ofertas como CSV UTF-8.');
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  function decode(data            )         {
+    try { return decoder.decode(data); } catch { throw invalid(); }
+  }
+  const entryLimit = 16_000_000;
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 65_557)) {
+    if (u32(end) === 0x06054b50 && end + 22 + u16(end + 20) === bytes.length) break;
+    end--;
+  }
+  if (end < Math.max(0, bytes.length - 65_557) || u16(end + 4) || u16(end + 6)) throw invalid();
+  const count = u16(end + 10), start = u32(end + 16);
+  if (count > 512) throw tooLarge();
+  if (!count || u16(end + 8) !== count || start + u32(end + 12) !== end) throw invalid();
+  const entries = new Map                                                                                       ();
+  let pos = start;
+  for (let i = 0; i < count; i++) {
+    if (pos + 46 > end || u32(pos) !== 0x02014b50) throw invalid();
+    const flags = u16(pos + 8), method = u16(pos + 10), crc = u32(pos + 16);
+    const packed = u32(pos + 20), size = u32(pos + 24), nameSize = u16(pos + 28);
+    const next = pos + 46 + nameSize + u16(pos + 30) + u16(pos + 32);
+    const local = u32(pos + 42);
+    if (next > end || !nameSize || u16(pos + 34) || local + 30 > start || u32(local) !== 0x04034b50
+      || (flags & 0x2041) || u16(local + 6) !== flags || u16(local + 8) !== method || u16(local + 26) !== nameSize) throw invalid();
+    const offset = local + 30 + nameSize + u16(local + 28);
+    if (offset + packed > start) throw invalid();
+    const name = decode(bytes.subarray(pos + 46, pos + 46 + nameSize));
+    if (entries.has(name) || decode(bytes.subarray(local + 30, local + 30 + nameSize)) !== name) throw invalid();
+    entries.set(name, { offset, size, packed, method, crc });
+    pos = next;
+  }
+  if (pos !== end) throw invalid();
+
+  const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let i = 0; i < 8; i++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+    return n;
+  });
+  async function xml(name        )                    {
+    const entry = entries.get(name);
+    if (!entry) throw invalid();
+    if (entry.size > entryLimit) throw tooLarge();
+    const packed = bytes.subarray(entry.offset, entry.offset + entry.packed);
+    let data = packed;
+    if (entry.method === 8) {
+      if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não abre XLSX. Use um navegador atualizado ou salve a planilha como CSV.');
+      let decompressor                     ;
+      try { decompressor = new DecompressionStream('deflate-raw'); }
+      catch { throw new Error('Este navegador não abre XLSX. Use um navegador atualizado ou salve a planilha como CSV.'); }
+      const reader = new Blob([packed]).stream().pipeThrough(decompressor).getReader();
+      data = new Uint8Array(entry.size);
+      let offset = 0;
+      while (true) {
+        const { value, done } = await reader.read().catch(() => { throw invalid(); });
+        if (done) break;
+        if (offset + value.byteLength > data.byteLength) {
+          await reader.cancel();
+          throw tooLarge();
+        }
+        data.set(value, offset);
+        offset += value.byteLength;
+      }
+      if (offset !== data.length) throw invalid();
+    } else if (entry.method !== 0 || packed.length !== entry.size) throw invalid();
+    let crc = 0xffffffff;
+    for (const byte of data) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+    if (((crc ^ 0xffffffff) >>> 0) !== entry.crc) throw invalid();
+    const text = decode(data);
+    if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw invalid();
+    const document = new DOMParser().parseFromString(text, 'application/xml');
+    if (document.getElementsByTagNameNS('*', 'parsererror').length) throw invalid();
+    return document;
+  }
+  const elements = (node                    , tag        ) => [...node.getElementsByTagNameNS('*', tag)];
+  const children = (node         , tag        ) => [...node.children].filter((child) => child.localName === tag);
+  const cellText = (node         ) => elements(node, 't').filter((t) => t.parentElement?.localName !== 'rPh').map((t) => t.textContent).join('');
+  const workbook = await xml('xl/workbook.xml');
+  const allSheets = elements(workbook, 'sheet');
+  const sheet = allSheets.find((element) => element.getAttribute('name') === sheetName);
+  if (!sheet) throw new Error('A aba “' + sheetName + '” não foi encontrada. Use a planilha modelo.');
+  const helpSheet = allSheets.find((element) => element.getAttribute('name') === helpSheetName);
+  if (!helpSheet) throw new Error('A aba “' + helpSheetName + '” não foi encontrada. Use a planilha modelo.');
+  const relIdOf = (el         ) => [...el.attributes].find((attribute) => attribute.localName === 'id' && attribute.namespaceURI)?.value;
+  const sheetId = relIdOf(sheet), helpSheetId = relIdOf(helpSheet);
+  const rels = elements(await xml('xl/_rels/workbook.xml.rels'), 'Relationship');
+  const sheetRel = rels.find((rel) => rel.getAttribute('Id') === sheetId && rel.getAttribute('Type')?.endsWith('/worksheet'));
+  const helpRel = rels.find((rel) => rel.getAttribute('Id') === helpSheetId && rel.getAttribute('Type')?.endsWith('/worksheet'));
+  function part(rel                     ) {
+    const target = rel?.getAttribute('Target') ?? '';
+    if (rel?.getAttribute('TargetMode') === 'External' || !/^\/?(?:[\w.-]+\/)*[\w.-]+$/.test(target)
+      || target.split('/').some((segment) => segment === '..' || segment === '.')) throw invalid();
+    return target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  }
+  const sharedRel = rels.find((rel) => rel.getAttribute('Type')?.endsWith('/sharedStrings'));
+  const sharedPath = sharedRel ? part(sharedRel) : 'xl/sharedStrings.xml';
+  const strings = sharedRel || entries.has(sharedPath) ? elements(await xml(sharedPath), 'si').map(cellText) : [];
+  function readCellValue(cell         )          {
+    const type = cell.getAttribute('t');
+    const raw = children(cell, 'v')[0]?.textContent ?? '';
+    if (children(cell, 'f').length) return { __formula: true, toString: () => 'Fórmula do Excel' };
+    if (type === 'inlineStr') return cellText(cell);
+    if (type === 's') {
+      if (!/^\d+$/.test(raw) || strings[Number(raw)] === undefined) throw invalid();
+      return strings[Number(raw)];
+    }
+    if (type === 'd') return { __isoDate: raw.replace(/T00:00:00(?:\.0+)?Z$/, ''), toString: () => raw };
+    if (type === 'e' || type === 'b') return { toString: () => raw };
+    if ((!type || type === 'n') && raw.trim()) {
+      const num = Number(raw);
+      if (!Number.isFinite(num)) throw invalid();
+      return num;
+    }
+    return raw;
+  }
+  const helpData = elements(await xml(part(helpRel)), 'sheetData')[0];
+  if (!helpData) throw invalid();
+  let foundVersion = '';
+  for (const row of children(helpData, 'row')) {
+    for (const cell of children(row, 'c')) {
+      if (cell.getAttribute('r') === 'B2') foundVersion = String(readCellValue(cell) ?? '').trim();
+    }
+  }
+  if (foundVersion !== expectedVersion) {
+    throw new Error('Esta planilha não é o modelo atual (' + expectedVersion + '). Baixe o modelo novo e copie suas ofertas para a aba “' + sheetName + '”.');
+  }
+  const sheetData = elements(await xml(part(sheetRel)), 'sheetData')[0];
+  if (!sheetData) throw invalid();
+  const rows              = [];
+  let lastRow = 0;
+  for (const row of children(sheetData, 'row')) {
+    const number = Number(row.getAttribute('r') ?? lastRow + 1);
+    if (!Number.isInteger(number) || number <= lastRow) throw invalid();
+    if (number > maxRows) throw tooLarge();
+    lastRow = number;
+    const values            = [];
+    rows[number - 1] = values;
+    let lastColumn = 0;
+    for (const cell of children(row, 'c')) {
+      const ref = cell.getAttribute('r');
+      const match = ref === null ? null : /^([A-Z]{1,3})([1-9]\d*)$/.exec(ref);
+      if (ref !== null && (!match || Number(match[2]) !== number)) throw invalid();
+      const column = match ? [...match[1]].reduce((n, char) => n * 26 + char.charCodeAt(0) - 64, 0) : lastColumn + 1;
+      if (column <= lastColumn) throw invalid();
+      if (column > maxColumns) throw tooLarge();
+      lastColumn = column;
+      values[column - 1] = readCellValue(cell);
+    }
+  }
+  const date1904 = ['1', 'true'].includes(elements(workbook, 'workbookPr')[0]?.getAttribute('date1904') ?? '');
+  return { headers: rows[0] ?? [], rows: rows.slice(1), date1904, source: 'xlsx'          };
+}), 25000000, 10000, 128, /\.(png|jpe?g)$/i);</script>
+</body>
+</html>
