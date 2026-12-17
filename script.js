@@ -65,7 +65,7 @@
     "display-recife": 332063,
     "feed.gif": 1489447,
     "feed.jpg": 218927,
-    "display-sao-paulo.gif": 38558,
+    "display-sao-paulo.gif": 142542,
     "display-sao-paulo.jpg": 31315,
     "display-sao-paulo.zip": 106412,
     "feed.zip": 381627
@@ -144,7 +144,7 @@
         } else {
           layer = new Image();
           layer.alt = title;
-          layer.src = "assets/tipos/" + name + ext + "?v=ofertas-1";
+          layer.src = "assets/tipos/" + name + ext + "?v=ofertas-4";
         }
         layer.className = "layer";
         layer.dataset.layer = format;
