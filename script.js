@@ -17,16 +17,17 @@
     }
     const panel = byId(tab.getAttribute("aria-controls"));
     const subject = panel.dataset.subject;
+    document.querySelectorAll('.logo, footer a').forEach(link => { link.hash = tab.id; });
     byId("brief").textContent = panel.querySelector(".prompt").textContent;
     byId("contact-whatsapp").href = panel.querySelector("[data-quote]").href;
     for (const link of document.querySelectorAll("[data-intent]")) {
-      const text = "Oi, Charles! " + link.dataset.intent + " Assunto: " + subject + ".";
+      const text = "Oi, Charles! " + link.dataset.intent + " (" + subject + ")";
       link.href = "https://wa.me/5511945312453?text=" + encode(text);
     }
     email.href = "mailto:" + address + "?subject=" + encode(subject);
-    const query = "to=" + encode(address) + "&subject=" + encode(subject);
-    byId("gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&" + query.replace("&subject=", "&su=");
-    byId("outlook").href = "https://outlook.live.com/mail/0/deeplink/compose?" + query;
+    const to = encode(address);
+    byId("gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + to + "&su=" + encode(subject);
+    byId("outlook").href = "https://outlook.live.com/mail/0/deeplink/compose?to=" + to + "&subject=" + encode(subject);
   }
 
   function readRoute() {
