@@ -78,7 +78,15 @@
     label.replaceChildren(labelFormat, " ", amount);
     label.title = bytes.toLocaleString("pt-BR") + " bytes";
   }
-  document.querySelectorAll("[data-export]").forEach(el => showSize(el, el.dataset.export, "MP4"));
+  document.querySelectorAll("[data-export]").forEach(el => {
+    // Display is a banner format: it ships as HTML5. The card plays an MP4 preview, so no weight is shown for it.
+    if (el.dataset.export.startsWith("display")) {
+      const labelFormat = document.createElement("bdi");
+      labelFormat.textContent = "HTML5";
+      el.replaceChildren(labelFormat);
+      el.removeAttribute("title");
+    } else showSize(el, el.dataset.export, "MP4");
+  });
 
   /* JPG is a single backup image. */
   const types = document.querySelector("[data-types]");
