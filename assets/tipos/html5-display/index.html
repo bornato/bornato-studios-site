@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="ad.size" content="width=300,height=250">
   <title>Pomarê · São Paulo · 300x250</title>
-  <link rel="stylesheet" href="../../fonts/banner.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Barlow+Condensed:wght@700;800&amp;display=block">
+  <!-- Generated from masters/pomare-oferta.json (seed 20261108), mode zip, 10 s, 3 products. Do not edit by hand. -->
   <style>
     @font-face { font-family: 'Barlow fb Arial'; font-weight: 500; src: local('Arial'), local('ArialMT'); size-adjust: 79%; ascent-override: 126.58%; descent-override: 25.32%; line-gap-override: 0%; }
     @font-face { font-family: 'Barlow fb Helvetica'; font-weight: 500; src: local('Helvetica'); size-adjust: 79%; ascent-override: 126.58%; descent-override: 25.32%; line-gap-override: 0%; }
@@ -139,13 +140,15 @@
   </div>
   <script src="gsap.min.js"></script>
   <script>
-  var clickTag = "https://bornato.com/#formatos";
+  var clickTag = "https://pomare.example/ofertas/sao-paulo";
   (function () {
+    // This page is the 10 s timeline (3 products). Label times in seconds; presets are anchored to labels.
     var LENGTH = 10;
     var L = {"intro":0,"item1":0.4,"item2":2.75,"item3":5.1,"endcard":7.5};
     var CAPTURE = window.__CAPTURE__ === true;
     if (window.__LENGTH__ !== undefined && window.__LENGTH__ !== LENGTH) throw new Error("this page is the " + LENGTH + " s timeline; __LENGTH__ is " + window.__LENGTH__);
-
+    // The motion tokens' cubic-bezier curves (src/master/motion.ts): exact, the same on every run.
+    
   var __ease = (function () {
     function bez(x1, y1, x2, y2) {
       function a(p1, p2) { return 1 - 3 * p2 + 3 * p1; }
@@ -181,6 +184,7 @@
     tl.from("#cta", { yPercent: 50, opacity: 0, duration: 0.32, ease: __ease.enter }, "endcard+=0.5");
     tl.to("#cta", { scale: 1.088, duration: 0.2, ease: "sine.inOut" }, "endcard+=1.7");
     tl.to("#cta", { scale: 1, duration: 0.2, ease: "sine.inOut" }, "endcard+=1.9");
+    // product 1 (Feed row 2): shown from its Label, never waiting on the canvas before it
     tl.set("#item1", { visibility: "visible" }, "item1");
     tl.from("#i1-photo", { scale: 0.8, rotation: -7.1, opacity: 0, transformOrigin: "50% 100%", duration: 0.48, ease: "back.out(2.70)" }, "item1+=0.1");
     tl.from("#i1-product", { yPercent: 30, opacity: 0, duration: 0.48, ease: __ease.enter }, "item1+=0.2");
@@ -190,6 +194,7 @@
     tl.from("#i1-oldPrice .strike", { scaleX: 0, transformOrigin: "0% 50%", duration: 0.2, ease: __ease.move }, "item1+=0.6");
     tl.from("#i1-price", { scale: 1.575, rotation: -8.8, opacity: 0, duration: 0.32, ease: "back.out(2.70)" }, "item1+=0.9");
     tl.to("#item1", { opacity: 0, duration: 0.224, ease: __ease.exit }, "item2+=0");
+    // product 2 (Feed row 3): shown from its Label, never waiting on the canvas before it
     tl.set("#item2", { visibility: "visible" }, "item2");
     tl.from("#i2-photo", { scale: 0.8, rotation: -7.1, opacity: 0, transformOrigin: "50% 100%", duration: 0.48, ease: "back.out(2.70)" }, "item2+=0.1");
     tl.from("#i2-product", { yPercent: 30, opacity: 0, duration: 0.48, ease: __ease.enter }, "item2+=0.2");
@@ -199,6 +204,7 @@
     tl.from("#i2-oldPrice .strike", { scaleX: 0, transformOrigin: "0% 50%", duration: 0.2, ease: __ease.move }, "item2+=0.6");
     tl.from("#i2-price", { scale: 1.575, rotation: -8.8, opacity: 0, duration: 0.32, ease: "back.out(2.70)" }, "item2+=0.9");
     tl.to("#item2", { opacity: 0, duration: 0.224, ease: __ease.exit }, "item3+=0");
+    // product 3 (Feed row 4): shown from its Label, never waiting on the canvas before it
     tl.set("#item3", { visibility: "visible" }, "item3");
     tl.from("#i3-photo", { scale: 0.8, rotation: -7.1, opacity: 0, transformOrigin: "50% 100%", duration: 0.48, ease: "back.out(2.70)" }, "item3+=0.1");
     tl.from("#i3-product", { yPercent: 30, opacity: 0, duration: 0.48, ease: __ease.enter }, "item3+=0.2");
@@ -211,13 +217,16 @@
     tl.set({}, {}, LENGTH); // pad: the timeline lasts exactly LENGTH seconds
 
     var images = Array.prototype.slice.call(document.images);
+    // Zip: the font comes from Google Fonts; never block the ad on it.
     var fonts = document.fonts.ready;
     var ready = Promise.all([fonts].concat(images.map(function (img) { return img.decode(); })));
     if (CAPTURE) {
+      // Capture mode: stays paused; the harness seeks frame by frame. Tweens are never killed here.
       window.__seek = function (t) { tl.seek(t, false); };
       window.__duration = tl.duration();
       window.__ready = ready;
     } else {
+      // Play mode (the zip): play once, then kill every tween.
       tl.eventCallback("onComplete", function () { tl.kill(); gsap.globalTimeline.clear(); });
       ready.then(function () { tl.play(); }, function () { tl.play(); });
     }

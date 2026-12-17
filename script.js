@@ -62,7 +62,9 @@
     "feed.gif": 1489447,
     "feed.jpg": 218927,
     "display-sao-paulo.gif": 38558,
-    "display-sao-paulo.jpg": 31315
+    "display-sao-paulo.jpg": 31315,
+    "display-sao-paulo.zip": 106412,
+    "feed.zip": 381627
   };
   const fileSize = bytes => {
     const mb = bytes >= 1000000;
@@ -79,13 +81,9 @@
     label.title = bytes.toLocaleString("pt-BR") + " bytes";
   }
   document.querySelectorAll("[data-export]").forEach(el => {
-    // Display is a banner format: it ships as HTML5. The card plays an MP4 preview, so no weight is shown for it.
-    if (el.dataset.export.startsWith("display")) {
-      const labelFormat = document.createElement("bdi");
-      labelFormat.textContent = "HTML5";
-      el.replaceChildren(labelFormat);
-      el.removeAttribute("title");
-    } else showSize(el, el.dataset.export, "MP4");
+    // Display is a banner format: it ships as an HTML5 ZIP (the delivered file, under the 150 KB display cap).
+    if (el.dataset.export.startsWith("display")) showSize(el, "display-sao-paulo.zip", "HTML5");
+    else showSize(el, el.dataset.export, "MP4");
   });
 
   /* JPG is a single backup image. */
@@ -112,18 +110,15 @@
     function switchLayer(piece, initial) {
       const name = piece.dataset.piece;
       const base = name === "feed" ? name : "display-sao-paulo";
-      const ext = { mp4: "", html5: "", gif: ".gif", jpg: ".jpg" }[format];
+      const ext = { mp4: "", html5: ".zip", gif: ".gif", jpg: ".jpg" }[format];
       const key = base + ext;
       const screen = piece.querySelector(".type-screen");
       const video = screen.querySelector("video");
       const title = piece.querySelector("b").textContent + ", " + info[format][0] +
         (format === "jpg" ? "" : ", animado");
       const weight = piece.querySelector(".weight");
-      // The embedded previews use local fonts. No ZIP weight is advertised.
-      if (format === "html5") {
-        weight.replaceChildren();
-        weight.removeAttribute("title");
-      } else showSize(weight, key, info[format][0]);
+      // HTML5: the weight is the delivered ZIP's, and the frame below plays that same ZIP's page.
+      showSize(weight, key, info[format][0]);
       let layer = video;
       if (format === "mp4") {
         video.setAttribute("aria-label", title);
@@ -141,8 +136,7 @@
           layer.style.height = piece.dataset.h + "px";
           if (location.protocol !== "file:") layer.setAttribute("sandbox", "allow-scripts");
           layer.tabIndex = -1;
-          const file = name === "display" ? "display.html" : "index.html";
-          layer.src = "assets/tipos/html5-feed/" + file + "?v=ofertas-1";
+          layer.src = "assets/tipos/html5-" + (name === "display" ? "display" : "feed") + "/index.html?v=ofertas-3";
         } else {
           layer = new Image();
           layer.alt = title;
