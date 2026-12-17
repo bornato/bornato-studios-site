@@ -29,7 +29,7 @@
 <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/caveat-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/tv.jpg?v=ofertas-1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=208d64d7">
+<link rel="stylesheet" href="styles.css?v=b3afa7f1">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -170,23 +170,21 @@
   </div>
 
   <div class="collage" aria-label="Peças reais de uma campanha de demonstração">
-    <figure class="tape tv-frame rot-l">
-      <video data-src="assets/video/tv-web.mp4?v=ofertas-1" preload="none" poster="assets/video/tv.jpg?v=ofertas-1" muted loop playsinline aria-label="Anúncio para TV do caixa, Belo Horizonte"></video>
-      <figcaption class="hand note n-tv">TV do caixa ↓</figcaption>
+    <figure class="piece piece-tv tape">
+      <div class="screen tv-screen"><video data-src="assets/video/tv-web.mp4?v=ofertas-1#t=2" data-rest="2" preload="none" poster="assets/video/tv.jpg?v=ofertas-1" muted loop playsinline aria-label="Anúncio para TV do caixa, Belo Horizonte"></video></div>
+      <figcaption class="hand">TV do caixa</figcaption>
     </figure>
-    <figure class="phone rot-r">
-      <video data-src="assets/video/reels.mp4?v=ofertas-1" preload="none" poster="assets/video/reels.jpg?v=ofertas-1" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video>
-      <figcaption class="hand note n-phone">story ↗</figcaption>
-    </figure>
-    <figure class="tape banner rot-r2">
-      <video data-src="assets/video/display-rio-de-janeiro.mp4?v=ofertas-1" preload="none" poster="assets/video/display-rio-de-janeiro.jpg?v=ofertas-1" muted loop playsinline aria-label="Banner 300 por 250, Rio de Janeiro"></video>
-      <figcaption class="hand note n-banner">← banner</figcaption>
-    </figure>
-    <figure class="led">
-      <video data-src="assets/video/led-web.mp4?v=ofertas-1" preload="none" poster="assets/video/led.jpg?v=ofertas-1" muted loop playsinline aria-label="Faixa de LED de gôndola, Belo Horizonte"></video>
-      <figcaption class="hand note n-led">↑ faixa de LED da gôndola</figcaption>
-    </figure>
-    <span class="sticker s-hero">1 planilha<br>30 peças</span>
+    <div class="collage-row">
+      <figure class="piece piece-story">
+        <div class="screen phone-screen"><video data-src="assets/video/reels.mp4?v=ofertas-1#t=2" data-rest="2" preload="none" poster="assets/video/reels.jpg?v=ofertas-1" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video></div>
+        <figcaption class="hand">story</figcaption>
+      </figure>
+      <figure class="piece piece-banner">
+        <div class="screen banner-screen"><video data-src="assets/video/display-rio-de-janeiro.mp4?v=ofertas-1#t=2" data-rest="2" preload="none" poster="assets/video/display-rio-de-janeiro.jpg?v=ofertas-1" muted loop playsinline aria-label="Banner 300 por 250, Rio de Janeiro"></video></div>
+        <figcaption class="hand">banner</figcaption>
+      </figure>
+      <p class="stamp"><span>1 planilha</span> <span>30 peças</span></p>
+    </div>
   </div>
   <p class="fine">Pomarê é uma marca fictícia criada para esta demonstração.</p>
 </section>

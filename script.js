@@ -41,7 +41,11 @@
     for (const e of ents) {
       const v = e.target;
       if (e.isIntersecting && (!motion.matches || v.closest(".type-screen")) && !v.closest(".layer:not(.on)")) { loadMedia(v); v.play().catch(() => {}); }
-      else if (!v.paused) v.pause();
+      else if (!v.paused) {
+        v.pause();
+        // Hero loops start on a settled frame (#t= in the file URL) and park there when paused, never mid-transition.
+        if (v.dataset.rest) v.currentTime = parseFloat(v.dataset.rest);
+      }
     }
   }, { rootMargin: "80px 0px" });
   loops.forEach((v) => { near.observe(v); onScreen.observe(v); });
