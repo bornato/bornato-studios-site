@@ -55,7 +55,10 @@
   // A path identifies the buyer even when the fragment points to a section.
   function readRoute() {
     const legacy = tabs.find(tab => location.hash === "#" + tab.dataset.sector);
-    if (legacy) history.replaceState(null, "", legacy.pathname + location.search);
+    if (legacy) {
+      history.replaceState(null, "", legacy.pathname + location.search);
+      window.scrollTo(0, 0);
+    }
     const path = location.pathname.replace(/index\.html$/, "");
     select(tabs.find(tab => tab.pathname === path) || tabs[0]);
   }

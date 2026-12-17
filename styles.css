@@ -106,7 +106,7 @@ mark::before{content:"";position:absolute;inset:2% -2% 0;transform:rotate(-1deg)
 .example.led figcaption span,.example.led figcaption small{color:var(--paper)}
 .example.led .options{display:flex;flex-wrap:wrap;color:var(--ink);gap:.6rem}
 .example.led button{gap:.8em}
-.example.led .preview{display:block;overflow:auto;scrollbar-color:var(--yellow) #46423b;padding-bottom:.4rem}
+.example.led .preview{display:block;place-items:normal;overflow:auto;scrollbar-color:var(--yellow) #46423b;padding-bottom:.4rem}
 .example.led .preview :is(img,video){aspect-ratio:16}
 .example.led .enlarged :is(img,video){max-width:none;width:1920px}
 .example figcaption small{color:var(--muted);width:100%}
