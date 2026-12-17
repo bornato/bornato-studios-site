@@ -29,7 +29,7 @@
 <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/caveat-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/tv.jpg?v=ofertas-1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=hero2">
+<link rel="stylesheet" href="styles.css?v=story-ui">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -176,7 +176,20 @@
     </figure>
     <div class="collage-row">
       <figure class="piece piece-story">
-        <div class="screen phone-screen"><video data-src="assets/video/reels.mp4?v=ofertas-1#t=2" data-rest="2" preload="none" poster="assets/video/reels.jpg?v=ofertas-1" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video></div>
+        <div class="screen phone-screen">
+          <video data-src="assets/video/reels.mp4?v=ofertas-1#t=2" data-rest="2" preload="none" poster="assets/video/reels.jpg?v=ofertas-1" muted loop playsinline aria-label="Story para redes sociais, São Paulo"></video>
+          <div class="story-ui" aria-hidden="true">
+            <div class="story-progress"><span></span><span></span><span></span></div>
+            <div class="story-profile">
+              <span class="story-avatar"></span>
+              <span class="story-profile-lines"><span></span><span></span></span>
+              <span class="story-menu"><span></span><span></span><span></span></span>
+            </div>
+            <div class="story-actions"><span></span><span></span><span></span></div>
+            <div class="story-caption"><span></span><span></span></div>
+            <div class="story-reply"><span></span><span></span></div>
+          </div>
+        </div>
         <figcaption class="hand">story</figcaption>
       </figure>
       <figure class="piece piece-banner">
