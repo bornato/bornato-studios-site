@@ -574,3 +574,34 @@ iframe.layer{border:0;transform:scale(var(--s,1));transform-origin:0 0;backgroun
 @media(min-width:681px) and (max-width:800px){
   .card:not(.wide) figcaption .weight{font-size:.875rem}
 }
+
+/* Audience routes */
+.segment-tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem}
+.segment-tabs a{display:flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.4rem .9rem;
+  border:2px solid var(--ink);border-radius:.375rem;background:var(--white);font-weight:800;line-height:1.15;text-decoration:none;text-align:center}
+.segment-tabs a[aria-selected="true"]{background:var(--yellow)}
+.segment-tabs a:focus-visible,.segment-proof a:focus-visible{outline:3px solid #2253bb;outline-offset:3px}
+.segment-proof{grid-column:1/-1;border-top:2px solid var(--ink);padding-top:2.25rem}
+.segment-proof h2,.qualify h2{font-size:clamp(1.75rem,4vw,3rem);max-width:48rem;margin-bottom:1rem}
+.segment-proof>p,.segment-example p{margin:.75rem 0}
+.segment-example{margin:0}
+.segment-example figcaption{margin:.5rem 0}
+.segment-verticals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:35rem}
+.segment-verticals img{width:100%;height:auto;background:var(--ink)}
+.segment-verticals span{font-weight:800}
+.segment-screens{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr);align-items:start;gap:1rem}
+.segment-screens img{width:100%;height:auto}
+.segment-attribution{font-size:.875rem;color:var(--muted)}
+.qualify,.sample,.how{padding-top:2.25rem;padding-bottom:2.25rem}
+.sample{display:block}
+.sample .pilot-card{max-width:43rem}
+.how p{max-width:43rem}
+@media (max-width:640px){
+  .segment-tabs{margin-bottom:1rem;gap:.3rem}
+  .segment-tabs a{flex:1;padding:.4rem .3rem;font-size:.875rem}
+  .segment-proof{grid-row:3;margin-top:1.75rem}
+  .segment-screens{grid-template-columns:1fr}
+  .segment-screens figure:first-child img{max-width:12rem}
+  .segment-screens figure:nth-child(2){display:none}
+  .qualify .btn,.sample .btn{width:100%;text-align:center}
+}

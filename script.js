@@ -5,6 +5,49 @@
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const calm = motion.matches;
 
+  const segmentTabs = [...document.querySelectorAll(".segment-tabs [role=tab]")];
+  const segmentProofs = document.querySelectorAll("[data-proof]");
+  const contact = document.getElementById("contact-whatsapp");
+
+  function selectSegment(tab) {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    for (const item of segmentTabs) {
+      const active = item === tab;
+      item.setAttribute("aria-selected", String(active));
+      item.tabIndex = active ? 0 : -1;
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+    }
+    for (const proof of segmentProofs) proof.hidden = proof.dataset.proof !== tab.id;
+    const action = panel.querySelector("[data-segment-contact]");
+    contact.href = action.href;
+    contact.textContent = action.textContent;
+  }
+
+  function readSegment() {
+    const hash = location.hash;
+    const tab = segmentTabs.find(item => item.hash === hash);
+    if (tab) selectSegment(tab);
+    else if (["", "#inicio", "#viraluz"].includes(hash)) selectSegment(segmentTabs[0]);
+  }
+
+  segmentTabs.forEach((tab, index) => {
+    tab.addEventListener("keydown", event => {
+      const last = segmentTabs.length - 1;
+      const next = { ArrowLeft: index === 0 ? last : index - 1,
+        ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
+      if (event.key === " ") {
+        event.preventDefault();
+        tab.click();
+      } else if (next !== undefined) {
+        event.preventDefault();
+        segmentTabs[next].focus({ preventScroll: true });
+        segmentTabs[next].click();
+      }
+    });
+  });
+  window.addEventListener("hashchange", readSegment);
+  readSegment();
+
   /* 2. reveal blocks as they come into view */
   const revealSel = [
     "section:not(.hero) > h2", ".sub",
@@ -82,7 +125,8 @@
     const labelFormat = document.createElement("bdi");
     labelFormat.textContent = format;
     label.replaceChildren(labelFormat, " ", amount);
-    label.title = bytes.toLocaleString("pt-BR") + " bytes";
+    label.title = format === "HTML5" ? "O peso indicado é o do pacote completo do banner." :
+      bytes.toLocaleString("pt-BR") + " bytes";
   }
   document.querySelectorAll("[data-export]").forEach(el => {
     // Display is a banner format: it ships as an HTML5 ZIP (the delivered file, under the 150 KB display cap).
@@ -184,122 +228,6 @@
     });
     show(true);
   }
-
-  /* Match the spreadsheet row to the original art from that city. */
-  const sheet = document.querySelector(".sheet");
-  const rows = [...sheet.querySelectorAll("[data-city]")];
-  const sheetHead = sheet.querySelector(".sheet-head");
-  const proof = document.querySelector(".proof-print");
-  const preview = proof.querySelector("img");
-  const summary = proof.querySelector("figcaption");
-  const offers = proof.querySelector("video");
-  const offerButton = proof.querySelector("button");
-  let selectedRow = rows.find(row => row.getAttribute("aria-pressed") === "true");
-  let manualPlay = false;
-  let previewVisible = false;
-  let playbackAttempt = 0;
-
-  function keepRowVisible() {
-    if (sheet.scrollHeight <= sheet.clientHeight) return;
-    const sheetTop = sheet.getBoundingClientRect().top + sheet.clientTop;
-    const top = sheetTop + sheetHead.offsetHeight;
-    const bottom = sheetTop + sheet.clientHeight;
-    const row = selectedRow.getBoundingClientRect();
-    if (row.top < top) sheet.scrollTop += row.top - top;
-    else if (row.bottom > bottom) sheet.scrollTop += row.bottom - bottom;
-  }
-
-  function showPoster() {
-    manualPlay = false;
-    offers.hidden = true;
-    preview.hidden = false;
-    offerButton.textContent = "▶ Ver as ofertas desta praça";
-  }
-
-  function updateCity() {
-    const [city, product, price] = Array.from(selectedRow.children, cell => cell.textContent);
-    const key = "display-" + selectedRow.dataset.city;
-    const poster = "assets/video/" + key + "." + (selectedRow.dataset.posterExt || "jpg") + "?v=ofertas-1";
-    playbackAttempt++;
-    offers.pause();
-    offers.removeAttribute("src");
-    offers.load();
-    showPoster();
-    preview.style.visibility = preview.getAttribute("src") === poster && preview.complete ? "" : "hidden";
-    preview.alt = product + " em " + city + " por " + price;
-    preview.src = poster;
-    summary.textContent = city;
-    offers.setAttribute("aria-label", "Ofertas em " + city);
-    showSize(proof.querySelector("[data-city-weight]"), key, "MP4");
-  }
-
-  function stopOnError() {
-    offers.removeAttribute("src");
-    offers.load();
-    showPoster();
-    updatePlayback();
-  }
-
-  function updatePlayback() {
-    if (!manualPlay || !previewVisible || document.hidden) {
-      playbackAttempt++;
-      offers.pause();
-      return;
-    }
-    if (!offers.paused) return;
-    if (!offers.hasAttribute("src")) {
-      offers.src = "assets/video/display-" + selectedRow.dataset.city + ".mp4?v=ofertas-1";
-    }
-    const attempt = ++playbackAttempt;
-    offers.play().then(() => {
-      if (attempt !== playbackAttempt) return;
-      offers.hidden = false;
-      preview.hidden = true;
-      offerButton.textContent = "Voltar ao preço";
-    }).catch(error => {
-      if (attempt === playbackAttempt && error.name !== "AbortError") stopOnError();
-    });
-  }
-
-  function selectCity(row) {
-    selectedRow.setAttribute("aria-pressed", "false");
-    selectedRow = row;
-    selectedRow.setAttribute("aria-pressed", "true");
-    updateCity();
-    keepRowVisible();
-    updatePlayback();
-  }
-
-  preview.addEventListener("load", () => { preview.style.visibility = ""; });
-  preview.addEventListener("error", () => { preview.style.visibility = ""; });
-  offers.addEventListener("ended", showPoster);
-  offerButton.hidden = false;
-  offers.addEventListener("error", () => {
-    if (offers.error && offers.hasAttribute("src")) stopOnError();
-  });
-  offerButton.addEventListener("click", () => {
-    manualPlay = !manualPlay;
-    if (manualPlay) offers.currentTime = 0;
-    else showPoster();
-    updatePlayback();
-  });
-  sheet.addEventListener("click", event => {
-    const row = event.target.closest("[data-city]");
-    if (row) selectCity(row);
-  });
-  document.addEventListener("visibilitychange", updatePlayback);
-  motion.addEventListener("change", () => {
-    if (motion.matches) showPoster();
-    updatePlayback();
-  });
-  const cityVisibility = new IntersectionObserver(([entry]) => {
-    previewVisible = entry.intersectionRatio >= 0.15;
-    updatePlayback();
-  }, { threshold: 0.15 });
-  cityVisibility.observe(proof);
-  if ("ResizeObserver" in window) new ResizeObserver(keepRowVisible).observe(sheet);
-  updateCity();
-  updatePlayback();
 
   /* 6. FAQ: animated open and close */
   document.querySelectorAll(".faq details").forEach((d) => {
