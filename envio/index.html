@@ -78,8 +78,8 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
 <body>
 <header class="masthead"><div class="wrap">
   <p class="eyebrow">Bornato Studios</p>
-  <div class="title-row"><h1>Envio de ofertas</h1><span class="brand">Pomarê</span></div>
-  <p class="lead">Confira a planilha e as fotos neste navegador. Ao terminar, envie os arquivos e o manifesto JSON juntos ao estúdio.</p>
+  <div class="title-row"><h1>Envio de ofertas</h1><span class="brand">Pomarê · marca fictícia</span></div>
+  <p class="lead">Confira a planilha e as fotos aqui. Ao terminar, envie os arquivos e o resumo de envio juntos ao estúdio.</p>
 </div></header>
 <main class="wrap">
 <section class="step" aria-labelledby="step-model">
@@ -127,12 +127,12 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
       <table><thead><tr><th>Cidade</th><th>Validade</th><th>Produto</th><th>Por</th><th>De</th><th>Desconto</th></tr></thead><tbody id="offers"></tbody></table>
     </div></section>
     <div class="actions">
-      <button type="button" id="export" disabled>Exportar pacote de envio (.json)</button>
+      <button type="button" id="export" disabled>Baixar resumo de envio</button>
       <button type="button" id="copy" class="secondary" disabled>Copiar resumo para WhatsApp</button>
     </div>
     <p id="feedback" role="status"></p>
     <textarea id="manual" aria-label="Resumo para WhatsApp" readonly hidden></textarea>
-    <noscript>Ative o JavaScript para validar os arquivos neste navegador.</noscript>
+    <noscript>A validação automática está desativada.</noscript>
   </div>
 </section>
 </main>
@@ -371,7 +371,7 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
       'Cidades válidas: ' + (validation.cities.join(', ') || 'nenhuma'),
       'Erros na planilha: ' + validation.errors.length,
       'Fotos validadas: ' + photos.filter((photo) => photo.status !== 'invalid').length + '/' + photos.length,
-      validation.ok ? 'Vou enviar a planilha, as fotos e o manifesto JSON juntos.' : 'Ainda há pendências na validação.',
+      validation.ok ? 'Vou enviar a planilha, as fotos e o resumo de envio juntos.' : 'Ainda há pendências na validação.',
     ].join('\n');
   }
 
@@ -522,7 +522,7 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
       try {
         await load(files);
         feedback.textContent = spreadsheet && (spreadsheet.sha256 === null || photos.some((file) => file.status !== 'invalid' && !file.sha256))
-          ? 'Validação atualizada. O SHA-256 não está disponível para todos os arquivos neste navegador.' : 'Validação atualizada.';
+          ? 'Validação atualizada. Não foi possível conferir a integridade de todos os arquivos.' : 'Validação atualizada.';
       } catch { feedback.textContent = 'Não foi possível concluir a leitura dos arquivos. Tente novamente.'; }
       finally { busy = false; refresh(); }
     };
@@ -564,7 +564,7 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
   exportButton.addEventListener('click', () => {
     if (!spreadsheet || !validation || busy) return;
     download(filename, JSON.stringify(api.intakeManifest(brand, spreadsheet, photos, validation), null, 2), 'application/json');
-    feedback.textContent = 'Manifesto gerado. Envie o JSON junto com a planilha e as fotos.';
+    feedback.textContent = 'Resumo gerado. Envie o resumo junto com a planilha e as fotos.';
   });
   copyButton.addEventListener('click', async () => {
     if (!spreadsheet || !validation || busy) return;
@@ -580,7 +580,7 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
       let copied = false;
       try { copied = document.execCommand('copy'); } catch { /* leave selected for manual copy */ }
       if (copied) manual.hidden = true;
-      feedback.textContent = copied ? 'Resumo copiado.' : 'Resumo selecionado. Use Ctrl+C ou o comando Copiar do navegador.';
+      feedback.textContent = copied ? 'Resumo copiado.' : 'Resumo selecionado. Use Ctrl+C ou a opção Copiar.';
     }
   });
 })(...["Pomarê","envio-pomare.json",["Cidade","Válido de","Válido até","Produto 1","Preço 1 (por)","Preço 1 (de)","Produto 2","Preço 2 (por)","Preço 2 (de)","Produto 3","Preço 3 (por)","Preço 3 (de)","Produto 4","Preço 4 (por)","Preço 4 (de)","Texto legal"],"Ofertas","Instruções","pomare-ofertas-1"], api, (async function readIntakeWorkbook(
@@ -636,10 +636,10 @@ footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; font-size: 
     const packed = bytes.subarray(entry.offset, entry.offset + entry.packed);
     let data = packed;
     if (entry.method === 8) {
-      if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não abre XLSX. Use um navegador atualizado ou salve a planilha como CSV.');
+      if (typeof DecompressionStream !== 'function') throw new Error('Não foi possível abrir o arquivo XLSX. Salve a planilha como CSV e tente de novo.');
       let decompressor                     ;
       try { decompressor = new DecompressionStream('deflate-raw'); }
-      catch { throw new Error('Este navegador não abre XLSX. Use um navegador atualizado ou salve a planilha como CSV.'); }
+      catch { throw new Error('Não foi possível abrir o arquivo XLSX. Salve a planilha como CSV e tente de novo.'); }
       const reader = new Blob([packed]).stream().pipeThrough(decompressor).getReader();
       data = new Uint8Array(entry.size);
       let offset = 0;
